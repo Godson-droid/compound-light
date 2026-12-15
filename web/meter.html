@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compound Light phone meter prototype</title>
+<style>
+  :root { color-scheme: dark; --bg:#0c1116; --panel:#141c24; --line:#26333f;
+          --text:#e8eef4; --muted:#93a5b5; --accent:#ffb02e; --good:#3ecf8e; --bad:#ff6b6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 26px; margin: 4px 0 2px; }
+  h2 { font-size: 17px; margin: 0 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 16px; }
+  section { background: var(--panel); border:1px solid var(--line); border-radius:14px;
+            padding:16px; margin:14px 0; }
+  .warn { border-color:#5a4517; background:#1d180d; }
+  .warn p { margin:6px 0; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .grow { flex:1 1 200px; }
+  label { display:block; font-size:13px; color:var(--muted); margin-bottom:4px; }
+  input[type=text], input[type=number], select {
+    width:100%; padding:9px 10px; border-radius:9px; border:1px solid var(--line);
+    background:#0c1116; color:var(--text); font-size:15px; }
+  button { padding:10px 14px; border-radius:10px; border:1px solid var(--line);
+           background:#1b2733; color:var(--text); font-size:15px; cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#1a1206; font-weight:650; }
+  button.danger { border-color:#5a2b2b; color:var(--bad); }
+  button:disabled { opacity:.45; cursor:default; }
+  .pill { display:inline-block; padding:3px 10px; border:1px solid var(--line);
+          border-radius:999px; font-size:13px; color:var(--muted); margin:2px 4px 2px 0; }
+  .pill b { color:var(--text); font-weight:600; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12.5px;
+          word-break: break-all; }
+  .switch { display:flex; align-items:center; gap:10px; padding:10px 0;
+            border-top:1px solid var(--line); }
+  .switch:first-of-type { border-top:0; }
+  .switch .name { flex:1; }
+  .switch select { width:auto; }
+  input[type=checkbox].toggle { width:46px; height:26px; appearance:none; border-radius:999px;
+    background:#2a3947; position:relative; cursor:pointer; flex:none; margin:0; }
+  input[type=checkbox].toggle:checked { background:var(--good); }
+  input[type=checkbox].toggle::after { content:""; position:absolute; top:3px; left:3px;
+    width:20px; height:20px; border-radius:50%; background:#fff; transition:left .15s; }
+  input[type=checkbox].toggle:checked::after { left:23px; }
+  .big { font-size:30px; font-weight:700; }
+  .muted { color:var(--muted); } .good { color:var(--good); } .bad { color:var(--bad); }
+  pre { background:#0c1116; border:1px solid var(--line); border-radius:10px; padding:10px;
+        overflow:auto; max-height:260px; font-size:12px; }
+  .reading { border-top:1px solid var(--line); padding:10px 0; }
+  .reading:first-of-type { border-top:0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Phone as meter</h1>
+  <p class="sub">Compound Light hardware prototype. This phone signs one reading per
+     minute with a non extractable browser key, hash chained to the minute before it,
+     in the same CLM1 format the Node verifier and the ESP32 sketch use.</p>
+
+  <section class="warn">
+    <h2>Honest limits, read first</h2>
+    <p>The signature proves <b>this phone key</b> signed these values. It does not prove
+       the values are true. The load switches below are manual claims, not measurements.</p>
+    <p>Vibration is a proxy only: it means something when the phone is fixed to the
+       generator frame, and nothing when the phone is in a pocket. Ambient light is
+       unavailable in most browsers and is signed as unknown when absent.</p>
+    <p>WebCrypto and motion sensors need a secure context: serve this page over HTTPS
+       or open it on localhost. A plain HTTP address on the compound wifi will not work.</p>
+  </section>
+
+  <section>
+    <h2>Device key and provisioning</h2>
+    <div id="keyStatus"><span class="pill">key <b>loading</b></span></div>
+    <div class="row" style="margin-top:10px">
+      <div class="grow"><label for="compoundId">Compound id</label>
+        <input type="text" id="compoundId" value="lekki-compound-1"></div>
+      <div class="grow"><label for="deviceId">Device id</label>
+        <input type="text" id="deviceId" value="phone-meter-1"></div>
+    </div>
+    <p class="muted">Pin this public key in the verifier before trusting any reading.
+       Compare the fingerprint out of band, in person or on a printed label.
+       Resetting the device creates a new key and a new chain, and the old pin
+       will refuse everything the new key signs.</p>
+    <label>Public key, SPKI base64</label>
+    <pre class="mono" id="publicKeyOut">…</pre>
+    <div class="row">
+      <button id="copyKey" type="button">Copy public key</button>
+      <button id="resetDevice" type="button" class="danger">Reset device key</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Sensors</h2>
+    <div class="row">
+      <div class="grow">
+        <div class="big"><span id="vibrationOut">0</span> <span class="muted" style="font-size:15px">milli g RMS</span></div>
+        <div class="muted" id="motionStatus">Motion sensor not started. Signed vibration stays 0 until it runs.</div>
+      </div>
+      <div class="grow">
+        <div class="big"><span id="luxOut">unknown</span></div>
+        <div class="muted" id="luxStatus">Ambient light sensor not detected.</div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button id="motionBtn" type="button">Enable motion sensor</button>
+      <div class="grow">
+        <label for="vibThreshold">Generator likely on above, milli g RMS</label>
+        <input type="number" id="vibThreshold" value="120" min="1" step="10">
+      </div>
+    </div>
+    <p class="muted" id="generatorHint">No vibration reading yet, so no suggestion.</p>
+  </section>
+
+  <section>
+    <h2>Manual load switches</h2>
+    <p class="muted">These are claims entered by whoever holds the phone. The ESP32
+       version replaces them with current sensors. A flat left off here and flipped
+       on later by a manager is exactly what the signature refuses.</p>
+    <div class="switch">
+      <span class="name">Generator on</span>
+      <input type="checkbox" class="toggle" id="generatorOn" checked>
+    </div>
+    <div id="flatSwitches"></div>
+    <div class="row" style="margin-top:12px">
+      <div class="grow">
+        <label for="litres">Fuel used this minute, litres</label>
+        <input type="number" id="litres" value="0.133" min="0" step="0.001">
+      </div>
+      <div class="grow">
+        <label>Chain state</label>
+        <div id="chainState" class="muted">minute 0, head GENESIS</div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button id="signNow" type="button" class="primary">Sign this minute now</button>
+      <label style="display:flex;gap:8px;align-items:center;margin:0">
+        <input type="checkbox" id="autoSign"> Auto sign every 60 seconds
+      </label>
+    </div>
+    <p class="muted" id="signStatus">Signing now is for bench testing. Real billing
+       minutes come from the 60 second timer with the phone mounted on the generator.</p>
+  </section>
+
+  <section>
+    <h2>Signed readings</h2>
+    <div class="row">
+      <button id="verifyChain" type="button">Verify chain locally</button>
+      <button id="attackDemo" type="button">Attack demo on last reading</button>
+      <button id="download" type="button">Download JSON lines</button>
+    </div>
+    <p class="muted" id="verifyStatus">No readings yet.</p>
+    <div id="readings"></div>
+  </section>
+</main>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const GENESIS = 'GENESIS';
+const FLATS = ['A', 'B', 'C'];
+
+// ---- byte helpers -------------------------------------------------------
+const enc = new TextEncoder();
+const toHex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+const fromHex = hex => new Uint8Array(hex.match(/../g).map(h => parseInt(h, 16)));
+const toB64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+async function sha256Hex(text) {
+  return toHex(await crypto.subtle.digest('SHA-256', enc.encode(text)));
+}
+
+// Canonical CLM1 payload. Must stay byte identical to devicePayload in
+// src/meter-device.mjs and buildPayload in firmware/esp32-meter.ino.
+function payload(r) {
+  const flats = r.flats.map(f => `${f.id}:${f.on ? f.loadBand : 0}`).join(',');
+  return ['CLM1', r.compoundId, r.deviceId, r.seq, r.minute, r.timestampMs,
+    r.generatorOn ? 1 : 0, Number(r.litresUsed).toFixed(3), flats,
+    Math.round(r.vibrationMilli ?? 0), Math.round(r.lux ?? -1), r.prevHash].join('|');
+}
+
+// ---- IndexedDB: non extractable private key plus chain state ------------
+// The CryptoKey object itself is stored; structured clone keeps the private
+// key non extractable, so page script can sign but can never read key bytes.
+function idb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('compound-light-meter', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('kv');
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbGet(key) {
+  const db = await idb();
+  return new Promise((resolve, reject) => {
+    const req = db.transaction('kv').objectStore('kv').get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbPut(key, value) {
+  const db = await idb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('kv', 'readwrite');
+    tx.objectStore('kv').put(value, key);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function idbDelete(key) {
+  const db = await idb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('kv', 'readwrite');
+    tx.objectStore('kv').delete(key);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+// ---- device -------------------------------------------------------------
+let device = null; // {algorithm, privateKey, publicKey, compoundId, deviceId,
+                   //  seq, minute, prevHash, lastTimestampMs, readings[]}
+
+async function generateDeviceKey() {
+  // Ed25519 in WebCrypto is recent. Fall back to ECDSA P-256, which is also
+  // what the ESP32 sketch signs. Either way the private key is non extractable.
+  try {
+    const pair = await crypto.subtle.generateKey({ name: 'Ed25519' }, false, ['sign', 'verify']);
+    return { algorithm: 'ed25519', ...pair };
+  } catch {
+    const pair = await crypto.subtle.generateKey(
+      { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
+    return { algorithm: 'ecdsa-p256', ...pair };
+  }
+}
+const signParams = algorithm => algorithm === 'ed25519'
+  ? { name: 'Ed25519' } : { name: 'ECDSA', hash: 'SHA-256' };
+
+async function saveDevice() {
+  await idbPut('device', device);
+}
+async function loadDevice() {
+  device = await idbGet('device');
+  if (!device) {
+    const key = await generateDeviceKey();
+    device = {
+      ...key,
+      compoundId: $('compoundId').value.trim(),
+      deviceId: $('deviceId').value.trim(),
+      seq: 0, minute: 0, prevHash: GENESIS, lastTimestampMs: 0, readings: [],
+    };
+    await saveDevice();
+  }
+  $('compoundId').value = device.compoundId;
+  $('deviceId').value = device.deviceId;
+  const locked = device.seq > 0;
+  $('compoundId').disabled = locked;
+  $('deviceId').disabled = locked;
+  const spki = await crypto.subtle.exportKey('spki', device.publicKey);
+  const fingerprint = toHex(await crypto.subtle.digest('SHA-256', spki));
+  $('publicKeyOut').textContent = toB64(spki);
+  $('keyStatus').innerHTML =
+    `<span class="pill">algorithm <b>${device.algorithm}</b></span>` +
+    `<span class="pill">private key <b>non extractable</b></span>` +
+    `<span class="pill">fingerprint <b class="mono">${fingerprint.slice(0, 16)}…</b></span>`;
+  renderChain();
+  renderReadings();
+}
+function renderChain() {
+  $('chainState').textContent =
+    `minute ${device.minute}, head ${device.prevHash === GENESIS ? GENESIS : device.prevHash.slice(0, 12) + '…'}`;
+}
+
+// ---- sensors ------------------------------------------------------------
+// Vibration proxy: residual acceleration after removing a slow gravity
+// estimate, RMS over the last few seconds, in milli g. A running generator
+// frame shakes at engine frequency; a still phone reads near zero.
+let gravity = null;
+let residuals = []; // {t, v} squared residual magnitude, (m/s^2)^2
+let motionLive = false;
+let luxValue = -1;
+
+function currentVibrationMilli() {
+  const cutoff = Date.now() - 5000;
+  residuals = residuals.filter(s => s.t >= cutoff);
+  if (!motionLive || residuals.length < 10) return 0;
+  const meanSquare = residuals.reduce((a, s) => a + s.v, 0) / residuals.length;
+  return Math.round(Math.sqrt(meanSquare) / 9.81 * 1000);
+}
+function onMotion(event) {
+  const a = event.accelerationIncludingGravity;
+  if (!a || a.x === null) return;
+  motionLive = true;
+  if (!gravity) gravity = { x: a.x, y: a.y, z: a.z };
+  const alpha = 0.9; // slow tracker: gravity and posture, not engine shake
+  gravity = {
+    x: alpha * gravity.x + (1 - alpha) * a.x,
+    y: alpha * gravity.y + (1 - alpha) * a.y,
+    z: alpha * gravity.z + (1 - alpha) * a.z,
+  };
+  const dx = a.x - gravity.x, dy = a.y - gravity.y, dz = a.z - gravity.z;
+  residuals.push({ t: Date.now(), v: dx * dx + dy * dy + dz * dz });
+}
+async function enableMotion() {
+  try {
+    if (typeof DeviceMotionEvent !== 'undefined' &&
+        typeof DeviceMotionEvent.requestPermission === 'function') {
+      const answer = await DeviceMotionEvent.requestPermission();
+      if (answer !== 'granted') {
+        $('motionStatus').textContent = 'Motion permission refused. Signed vibration stays 0.';
+        return;
+      }
+    }
+    window.addEventListener('devicemotion', onMotion);
+    $('motionStatus').textContent =
+      'Listening. Fix the phone to the generator frame; a phone in a pocket proves nothing.';
+  } catch (err) {
+    $('motionStatus').textContent = `Motion unavailable here: ${err.message}. Signed vibration stays 0.`;
+  }
+}
+function startLightSensor() {
+  if (typeof AmbientLightSensor === 'undefined') {
+    $('luxStatus').textContent =
+      'Ambient light sensor not available in this browser. Lux is signed as unknown (-1).';
+    return;
+  }
+  try {
+    const sensor = new AmbientLightSensor();
+    sensor.addEventListener('reading', () => {
+      luxValue = Math.round(sensor.illuminance);
+      $('luxOut').textContent = `${luxValue} lux`;
+      $('luxStatus').textContent = 'Ambient light sensor live.';
+    });
+    sensor.addEventListener('error', () => {
+      $('luxStatus').textContent = 'Ambient light sensor errored. Lux is signed as unknown (-1).';
+    });
+    sensor.start();
+  } catch {
+    $('luxStatus').textContent =
+      'Ambient light sensor blocked here. Lux is signed as unknown (-1).';
+  }
+}
+setInterval(() => {
+  const vib = currentVibrationMilli();
+  $('vibrationOut').textContent = vib;
+  if (motionLive) {
+    const threshold = Number($('vibThreshold').value) || 120;
+    $('generatorHint').textContent = vib >= threshold
+      ? `Vibration ${vib} milli g is above the ${threshold} threshold: generator likely running. The manual switch still decides what gets signed.`
+      : `Vibration ${vib} milli g is below the ${threshold} threshold: generator likely off, or the phone is not mounted on it.`;
+  }
+}, 1000);
+
+// ---- manual switches ------------------------------------------------------
+function buildFlatSwitches() {
+  $('flatSwitches').innerHTML = FLATS.map(id => `
+    <div class="switch">
+      <span class="name">Flat ${id} drawing power</span>
+      <select id="band-${id}" aria-label="Flat ${id} load band">
+        <option value="1">band 1, light</option>
+        <option value="2" selected>band 2, medium</option>
+        <option value="3">band 3, heavy</option>
+      </select>
+      <input type="checkbox" class="toggle" id="flat-${id}" ${id === 'B' ? '' : 'checked'}
+             aria-label="Flat ${id} on">
+    </div>`).join('');
+}
+
+// ---- signing --------------------------------------------------------------
+let autoTimer = null;
+async function signMinute() {
+  if (!device) return;
+  if (device.seq === 0) {
+    device.compoundId = $('compoundId').value.trim();
+    device.deviceId = $('deviceId').value.trim();
+  }
+  const generatorOn = $('generatorOn').checked;
+  const litresUsed = generatorOn ? Math.max(0, Number($('litres').value) || 0) : 0;
+  const reading = {
+    version: 'CLM1',
+    compoundId: device.compoundId,
+    deviceId: device.deviceId,
+    algorithm: device.algorithm,
+    seq: device.seq + 1,
+    minute: device.minute + 1,
+    timestampMs: Date.now(),
+    generatorOn,
+    litresUsed,
+    flats: FLATS.map(id => ({
+      id,
+      on: $(`flat-${id}`).checked,
+      loadBand: Number($(`band-${id}`).value),
+    })),
+    vibrationMilli: currentVibrationMilli(),
+    lux: luxValue,
+    prevHash: device.prevHash,
+  };
+  reading.hash = await sha256Hex(payload(reading));
+  const signature = await crypto.subtle.sign(
+    signParams(device.algorithm), device.privateKey, enc.encode(payload(reading)));
+  reading.signature = toHex(signature);
+
+  device.seq = reading.seq;
+  device.minute = reading.minute;
+  device.prevHash = reading.hash;
+  device.lastTimestampMs = reading.timestampMs;
+  device.readings = [...device.readings.slice(-199), reading];
+  await saveDevice();
+  $('compoundId').disabled = true;
+  $('deviceId').disabled = true;
+  $('signStatus').innerHTML =
+    `Signed minute ${reading.minute} at ${new Date(reading.timestampMs).toLocaleTimeString()}, ` +
+    `hash <span class="mono">${reading.hash.slice(0, 16)}…</span>`;
+  renderChain();
+  renderReadings();
+}
+
+function renderReadings() {
+  const box = $('readings');
+  if (!device || device.readings.length === 0) {
+    box.innerHTML = '<p class="muted">Nothing signed yet.</p>';
+    return;
+  }
+  box.innerHTML = [...device.readings].reverse().slice(0, 10).map(r => `
+    <div class="reading">
+      <b>Minute ${r.minute}</b> · ${new Date(r.timestampMs).toLocaleString()} ·
+      generator ${r.generatorOn ? 'on' : 'off'} · ${r.litresUsed.toFixed(3)} litres ·
+      flats ${r.flats.map(f => `${f.id}:${f.on ? f.loadBand : 0}`).join(' ')} ·
+      vibration ${r.vibrationMilli} milli g · lux ${r.lux}
+      <div class="mono muted">hash ${r.hash}<br>sig ${r.signature.slice(0, 48)}…</div>
+    </div>`).join('');
+}
+
+// ---- local verification and attack demo -----------------------------------
+// Mirrors verifyDeviceReading in src/meter-device.mjs: sequence, chain,
+// clock, hash, then signature against the pinned public key.
+async function verifyOne(state, r) {
+  if (state.seen.has(r.hash)) return 'replay refused';
+  if (r.seq !== state.seq + 1 || r.minute !== state.minute + 1) return 'skipped minute refused';
+  if (r.prevHash !== state.hash) return 'chain broken';
+  if (r.timestampMs <= state.timestampMs) return 'clock rollback refused';
+  if (await sha256Hex(payload(r)) !== r.hash) return 'reading tampered';
+  const ok = await crypto.subtle.verify(
+    signParams(device.algorithm), device.publicKey, fromHex(r.signature), enc.encode(payload(r)));
+  if (!ok) return 'bad device signature';
+  if (!r.generatorOn && r.litresUsed > 0) return 'fuel claimed while off';
+  state.seen.add(r.hash);
+  state.seq = r.seq; state.minute = r.minute;
+  state.hash = r.hash; state.timestampMs = r.timestampMs;
+  return null;
+}
+async function verifyChain() {
+  if (!device.readings.length) { $('verifyStatus').textContent = 'No readings yet.'; return; }
+  const state = { seq: 0, minute: 0, hash: GENESIS, timestampMs: 0, seen: new Set() };
+  for (const r of device.readings) {
+    const reason = await verifyOne(state, r);
+    if (reason) {
+      $('verifyStatus').innerHTML =
+        `<span class="bad">Refused at minute ${r.minute}: ${reason}.</span> ` +
+        'Note the page keeps only the last 200 readings, so a long chain verifies from a trimmed start as a gap.';
+      return;
+    }
+  }
+  $('verifyStatus').innerHTML =
+    `<span class="good">All ${device.readings.length} stored readings verify</span> ` +
+    'against the pinned public key, in sequence, hash chained, clock moving forward.';
+}
+async function attackDemo() {
+  const last = device.readings.at(-1);
+  if (!last) { $('verifyStatus').textContent = 'Sign a minute first, then attack it.'; return; }
+  // State as it stood just before the last reading was accepted.
+  const prior = device.readings.at(-2);
+  const freshState = () => ({
+    seq: prior ? prior.seq : 0,
+    minute: prior ? prior.minute : 0,
+    hash: prior ? prior.hash : GENESIS,
+    timestampMs: prior ? prior.timestampMs : 0,
+    seen: new Set(device.readings.slice(0, -1).map(r => r.hash)),
+  });
+  const inflated = { ...last, litresUsed: 9.9 };
+  const flipped = {
+    ...last,
+    flats: last.flats.map(f => (f.on ? f : { ...f, on: true, loadBand: 3 })),
+  };
+  flipped.hash = await sha256Hex(payload(flipped)); // attacker recomputes the hash
+  const replayState = freshState();
+  replayState.seen.add(last.hash);
+  replayState.seq = last.seq; replayState.minute = last.minute;
+  replayState.hash = last.hash; replayState.timestampMs = last.timestampMs;
+  const results = [
+    ['Replay last minute', await verifyOne(replayState, last)],
+    ['Inflate litres to 9.9', await verifyOne(freshState(), inflated)],
+    ['Flip an absent flat on, hash recomputed', await verifyOne(freshState(), flipped)],
+  ];
+  $('verifyStatus').innerHTML = results.map(([name, reason]) =>
+    `${name}: <span class="${reason ? 'good' : 'bad'}">${reason ? `refused, ${reason}` : 'ACCEPTED'}</span>`
+  ).join('<br>');
+}
+
+// ---- wiring ---------------------------------------------------------------
+buildFlatSwitches();
+startLightSensor();
+$('motionBtn').addEventListener('click', enableMotion);
+$('signNow').addEventListener('click', () => signMinute().catch(err => {
+  $('signStatus').innerHTML = `<span class="bad">Signing failed: ${err.message}</span>`;
+}));
+$('autoSign').addEventListener('change', event => {
+  clearInterval(autoTimer);
+  autoTimer = event.target.checked ? setInterval(() => signMinute(), 60000) : null;
+  $('signStatus').textContent = event.target.checked
+    ? 'Auto signing every 60 seconds. Keep this page open and the phone mounted; a closed page signs nothing and the chain will show a gap.'
+    : 'Auto signing off.';
+});
+$('verifyChain').addEventListener('click', verifyChain);
+$('attackDemo').addEventListener('click', attackDemo);
+$('copyKey').addEventListener('click', async () => {
+  await navigator.clipboard.writeText($('publicKeyOut').textContent);
+  $('copyKey').textContent = 'Copied';
+  setTimeout(() => { $('copyKey').textContent = 'Copy public key'; }, 1500);
+});
+$('download').addEventListener('click', () => {
+  const text = device.readings.map(r => JSON.stringify(r)).join('\n') + '\n';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  a.download = `${device.deviceId}-readings.jsonl`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+$('resetDevice').addEventListener('click', async () => {
+  if (!confirm('Reset the device key? The pinned verifier will refuse the new key, and the chain starts again at minute 1.')) return;
+  await idbDelete('device');
+  location.reload();
+});
+if (!window.isSecureContext || !crypto.subtle) {
+  $('keyStatus').innerHTML =
+    '<span class="pill"><b class="bad">Not a secure context.</b> Open over HTTPS or localhost; WebCrypto is unavailable here.</span>';
+} else {
+  loadDevice().catch(err => {
+    $('keyStatus').innerHTML = `<span class="pill"><b class="bad">Key setup failed: ${err.message}</b></span>`;
+  });
+}
+</script>
+</body>
+</html>

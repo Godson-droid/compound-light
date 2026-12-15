@@ -1,0 +1,76 @@
+{
+  "prototype": "Phone or ESP32 signed meter readings, CLM1 payload extending src/meter-oracle.mjs",
+  "simulated": "device, clock and sensor values in this run; no physical phone or ESP32 was measured",
+  "real": "Ed25519 and ECDSA P-256 keys, signatures, SHA-256 hash chain and all refusals",
+  "device": {
+    "compoundId": "lekki-compound-1",
+    "deviceId": "phone-meter-1",
+    "algorithm": "ed25519",
+    "publicKeySpkiBase64": "MCowBQYDK2VwAyEAZo3Hxlve74u6bt4BjsyOd12zHJPrJA4bRqXZg2mY7C4=",
+    "fingerprintSha256": "f4234e25a75e05c1e9c29e66361cfce7d1ff3a785e2b5f2a1e3c7542632bcc25"
+  },
+  "minutesSigned": 10,
+  "minutesAccepted": 10,
+  "firstHash": "1a1beaa1199755b8c08220e3c37d3ffc1137145ba20d8ce1d41fecec6fa2370c",
+  "lastHash": "9e832608eb2bbf3dc8f38b6d416b73634b9c757b65bbcdc389ab293bd22f225a",
+  "lastTimestampMs": 1797352320000,
+  "attacks": {
+    "replay": {
+      "refused": true,
+      "reason": "replay refused",
+      "expectedReason": "replay refused",
+      "pass": true
+    },
+    "tamperLitres": {
+      "refused": true,
+      "reason": "reading tampered",
+      "expectedReason": "reading tampered",
+      "pass": true
+    },
+    "forgedKey": {
+      "refused": true,
+      "reason": "bad device signature",
+      "expectedReason": "bad device signature",
+      "pass": true
+    },
+    "skippedMinute": {
+      "refused": true,
+      "reason": "skipped minute refused",
+      "expectedReason": "skipped minute refused",
+      "pass": true
+    },
+    "clockRollback": {
+      "refused": true,
+      "reason": "clock rollback refused",
+      "expectedReason": "clock rollback refused",
+      "pass": true
+    },
+    "absentFlatFlip": {
+      "refused": true,
+      "reason": "bad device signature",
+      "expectedReason": "bad device signature",
+      "pass": true
+    },
+    "tamperLitresRehashed": {
+      "refused": true,
+      "reason": "bad device signature",
+      "expectedReason": "bad device signature",
+      "pass": true
+    }
+  },
+  "allAttacksRefused": true,
+  "honestMinuteAfterAttacksAccepted": true,
+  "ecdsaCrossCheck": {
+    "device": {
+      "compoundId": "lekki-compound-1",
+      "deviceId": "esp32-meter-1",
+      "algorithm": "ecdsa-p256",
+      "publicKeySpkiBase64": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE6xbKRe76i1EXIFREVo1ovIqmV1aXuNNbZHOM3a8QuhBsVI03Z0IaiPhmMd/FjxK8eJkoVeQ3OF1paMfzQ8GvHw==",
+      "fingerprintSha256": "ddff6523c4a8e94a81321ffdadaeb6447196891e86c235569d44c7872e7ff274"
+    },
+    "minutesSigned": 3,
+    "minutesAccepted": 3,
+    "note": "Algorithm the ESP32 sketch and the browser fallback use"
+  },
+  "generatedAt": "2026-12-15T16:32:24.123Z"
+}

@@ -1,0 +1,491 @@
+{
+  "title": "Stable UDT Fiber testnet channel tick investigation",
+  "date_utc": "2026-12-15",
+  "network": "CKB testnet Pudge, fnn v0.10.1",
+  "verdict": {
+    "stable_rusd_tick": "NOT DONE. Blocked only by acquiring testnet RUSD. No node holds any, and no public RUSD faucet was found.",
+    "udt_tick_mechanics": "PROVEN with faucet cWBTC on throwaway nodes. cWBTC is a test wrapped BTC token, not a stablecoin, and is not presented as one.",
+    "what_unblocks_rusd": "Send at least 10 RUSD (1000000000 raw, the auto accept amount in config) to the flat-a address below, plus keep its CKB reserve. Then the exact open_channel call recorded here funds, and keysend ticks use the same send_payment shape proven with cWBTC, swapping only udt_type_script. No code or config change is needed because RUSD is already whitelisted on hub and flat-a."
+  },
+  "whitelist_investigation": {
+    "testnet_config": "fnn/config/testnet/config.yml and every nodes/*/config.yml whitelist exactly one UDT: RUSD",
+    "rusd_script": {
+      "code_hash": "0x1142755a044bf2ee358cba9f2da187ce928c91cd4dc8692ded0337efa677d21a",
+      "hash_type": "type",
+      "args": "0x878fcc6f1f08d48e87bb1c3b3d5083f23f8a39c5d5c764f253b55b998526439b"
+    },
+    "rusd_auto_accept_amount_raw": 1000000000,
+    "rusd_decimals": 8,
+    "mainnet_config": "fnn/config/mainnet/config.yml whitelists USDI only (code_hash 0xbfa35a9c38a676682b65ade8f02be164d48632281477e36f8dc2f41f79e56bfc, args 0xd591ebdc69626647e056e13345fd830c8b876bb06aa07ba610479eb77153ea9f, auto_accept_amount 10000000). USDI is not in the testnet whitelist, so there is no USDI testnet route in this config.",
+    "node_info_udt_cfg_infos_hub": [
+      {
+        "name": "RUSD",
+        "script": {
+          "code_hash": "0x1142755a044bf2ee358cba9f2da187ce928c91cd4dc8692ded0337efa677d21a",
+          "hash_type": "type",
+          "args": "0x878fcc6f1f08d48e87bb1c3b3d5083f23f8a39c5d5c764f253b55b998526439b"
+        },
+        "auto_accept_amount": "0x3b9aca00",
+        "cell_deps": [
+          {
+            "type_id": {
+              "code_hash": "0x00000000000000000000000000000000000000000000000000545950455f4944",
+              "hash_type": "type",
+              "args": "0x97d30b723c0b2c66e9cb8d4d0df4ab5d7222cbb00d4a9a2055ce2e5d7f0d8b0f"
+            }
+          }
+        ]
+      }
+    ],
+    "node_info_udt_cfg_infos_flat_a": [
+      {
+        "name": "RUSD",
+        "script": {
+          "code_hash": "0x1142755a044bf2ee358cba9f2da187ce928c91cd4dc8692ded0337efa677d21a",
+          "hash_type": "type",
+          "args": "0x878fcc6f1f08d48e87bb1c3b3d5083f23f8a39c5d5c764f253b55b998526439b"
+        },
+        "auto_accept_amount": "0x3b9aca00",
+        "cell_deps": [
+          {
+            "type_id": {
+              "code_hash": "0x00000000000000000000000000000000000000000000000000545950455f4944",
+              "hash_type": "type",
+              "args": "0x97d30b723c0b2c66e9cb8d4d0df4ab5d7222cbb00d4a9a2055ce2e5d7f0d8b0f"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "onchain_rusd_balances": {
+    "checked_utc": "2026-12-15T16:36:35Z",
+    "tip_block": "0x16502cb",
+    "tip_block_dec": 23397067,
+    "method": "CKB testnet indexer get_cells by sighash lock, filtered by the RUSD type script, amounts decoded as little endian u128",
+    "hub": {
+      "address": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq0mtx60h75vwkadeyudcj30yfv8j80mp2s5f929h",
+      "ckb_capacity": 9699.99999262,
+      "rusd_cells": 0,
+      "rusd_raw": 0
+    },
+    "flat_a": {
+      "address": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqw800u7tdrg7r292lurs9hjnyf37mvp0xgyxkqpa",
+      "ckb_capacity": 7999.99999536,
+      "rusd_cells": 0,
+      "rusd_raw": 0
+    },
+    "flat_b": {
+      "address": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqvdje3nmg5v0f2xz7pn3un2j58068kam9gvk56zx",
+      "ckb_capacity": 7999.99999536,
+      "rusd_cells": 0,
+      "rusd_raw": 0
+    },
+    "flat_c": {
+      "address": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq09kmqedd2ycmp3wg8xev8mgy5u4v4eltqdspw7a",
+      "ckb_capacity": 7999.99999536,
+      "rusd_cells": 0,
+      "rusd_raw": 0
+    }
+  },
+  "rusd_open_channel_attempt": {
+    "nodes": "existing local hub RPC 8227 and flat-a residents RPC 8237, started with run/start-nodes.sh after confirming no fnn process was running and ports 8115, 8227, 8237, 8247, 8257, 8787 were free. Render demo untouched.",
+    "hub_pubkey": "0243d641b639d1086beb065f2716824fbd9bf0109ec7a9f9c4cb0f7ce46cf96770",
+    "flat_a_pubkey": "03767cca0781ab678f6be0411ecf7ce905d258f6fc1939538072cd1e826a3510bc",
+    "channels_before": {
+      "hub": [
+        {
+          "channel_id": "0xbd624532c2067c037a09e9c872961cb98f010eef091a2c977943979ba797843d",
+          "state": "ChannelReady",
+          "local_balance": "0x83cf4940",
+          "remote_balance": "0x2bb912a2c0",
+          "funding_udt_type_script": null,
+          "channel_outpoint": "0xbf666a8be5545378406e081c5f524fcb66033b6abf3ea337f3fd5e21fcbe10e600000000"
+        },
+        {
+          "channel_id": "0x6626cd592edf631d49a64383fc552b6f173f038f973ac798520e435a004d7f51",
+          "state": "ChannelReady",
+          "local_balance": "0x20c9e5e40",
+          "remote_balance": "0x2a30438dc0",
+          "funding_udt_type_script": null,
+          "channel_outpoint": "0xce4203683f20c9266ba503a13249280d08c2dc2e7ef90025676793f8caa9ef4300000000"
+        },
+        {
+          "channel_id": "0x5bfd39d2af38e5e50e60d1a7f7735c9b5b6dc700fa2333aabf234a987fe74cbc",
+          "state": "ChannelReady",
+          "local_balance": "0x1fc516500",
+          "remote_balance": "0x2a40908700",
+          "funding_udt_type_script": null,
+          "channel_outpoint": "0x29da6f46ae542e9dbb1784c5082f4baaac6b93f5c2bbaa85985f36eff898af7400000000"
+        }
+      ],
+      "flat_a": [
+        {
+          "channel_id": "0x6626cd592edf631d49a64383fc552b6f173f038f973ac798520e435a004d7f51",
+          "state": "ChannelReady",
+          "local_balance": "0x2a30438dc0",
+          "remote_balance": "0x20c9e5e40",
+          "funding_udt_type_script": null,
+          "channel_outpoint": "0xce4203683f20c9266ba503a13249280d08c2dc2e7ef90025676793f8caa9ef4300000000"
+        }
+      ]
+    },
+    "open_channel_params": {
+      "pubkey": "0243d641b639d1086beb065f2716824fbd9bf0109ec7a9f9c4cb0f7ce46cf96770",
+      "funding_amount": "0x3b9aca00",
+      "public": false,
+      "funding_udt_type_script": {
+        "code_hash": "0x1142755a044bf2ee358cba9f2da187ce928c91cd4dc8692ded0337efa677d21a",
+        "hash_type": "type",
+        "args": "0x878fcc6f1f08d48e87bb1c3b3d5083f23f8a39c5d5c764f253b55b998526439b"
+      }
+    },
+    "open_channel_response": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "temporary_channel_id": "0x2c589abd5dd6d4531f91f2680ed91c9a6afb0cb2f69d6932d48b219b7a83d387"
+      }
+    },
+    "channels_5s_after": {
+      "hub": [
+        {
+          "channel_id": "0xbec605a863020fc9bd9c71aa43575da66091dd153c25d382a0985dcfc0109d4f",
+          "state": "NegotiatingFunding",
+          "local_balance": "0x0",
+          "remote_balance": "0x3b9aca00",
+          "funding_udt_type_script": {
+            "code_hash": "0x1142755a044bf2ee358cba9f2da187ce928c91cd4dc8692ded0337efa677d21a",
+            "hash_type": "type",
+            "args": "0x878fcc6f1f08d48e87bb1c3b3d5083f23f8a39c5d5c764f253b55b998526439b"
+          },
+          "channel_outpoint": null
+        },
+        {
+          "channel_id": "0xbd624532c2067c037a09e9c872961cb98f010eef091a2c977943979ba797843d",
+          "state": "ChannelReady",
+          "local_balance": "0x83cf4940",
+          "remote_balance": "0x2bb912a2c0",
+          "funding_udt_type_script": null,
+          "channel_outpoint": "0xbf666a8be5545378406e081c5f524fcb66033b6abf3ea337f3fd5e21fcbe10e600000000"
+        },
+        {
+          "channel_id": "0x6626cd592edf631d49a64383fc552b6f173f038f973ac798520e435a004d7f51",
+          "state": "ChannelReady",
+          "local_balance": "0x20c9e5e40",
+          "remote_balance": "0x2a30438dc0",
+          "funding_udt_type_script": null,
+          "channel_outpoint": "0xce4203683f20c9266ba503a13249280d08c2dc2e7ef90025676793f8caa9ef4300000000"
+        },
+        {
+          "channel_id": "0x5bfd39d2af38e5e50e60d1a7f7735c9b5b6dc700fa2333aabf234a987fe74cbc",
+          "state": "ChannelReady",
+          "local_balance": "0x1fc516500",
+          "remote_balance": "0x2a40908700",
+          "funding_udt_type_script": null,
+          "channel_outpoint": "0x29da6f46ae542e9dbb1784c5082f4baaac6b93f5c2bbaa85985f36eff898af7400000000"
+        }
+      ],
+      "flat_a": [
+        {
+          "channel_id": "0xbec605a863020fc9bd9c71aa43575da66091dd153c25d382a0985dcfc0109d4f",
+          "state": "NegotiatingFunding",
+          "local_balance": "0x3b9aca00",
+          "remote_balance": "0x0",
+          "funding_udt_type_script": {
+            "code_hash": "0x1142755a044bf2ee358cba9f2da187ce928c91cd4dc8692ded0337efa677d21a",
+            "hash_type": "type",
+            "args": "0x878fcc6f1f08d48e87bb1c3b3d5083f23f8a39c5d5c764f253b55b998526439b"
+          },
+          "channel_outpoint": null
+        },
+        {
+          "channel_id": "0x6626cd592edf631d49a64383fc552b6f173f038f973ac798520e435a004d7f51",
+          "state": "ChannelReady",
+          "local_balance": "0x2a30438dc0",
+          "remote_balance": "0x20c9e5e40",
+          "funding_udt_type_script": null,
+          "channel_outpoint": "0xce4203683f20c9266ba503a13249280d08c2dc2e7ef90025676793f8caa9ef4300000000"
+        }
+      ]
+    },
+    "funding_error_log_line": "2026-12-15T16:30:58.266473Z ERROR fnn::fiber::network: Failed to fund channel (attempt 1/5): Insufficient cells available for funding: other error: `can not find enough UDT owner cells for funding transaction`",
+    "outcome": "Negotiation started (temporary channel id returned, hub auto accepted at the 10 RUSD threshold), funding failed for lack of RUSD owner cells, and the pending channel was then gone from list_channels. The three preexisting CKB channels stayed ChannelReady with unchanged balances. No RUSD tick was sent and none is claimed."
+  },
+  "rusd_acquisition_routes_checked": [
+    "Public faucet: none found for testnet RUSD. The CKB faucet gives CKB only. The official Fiber stablecoin transfer guide uses faucet cWBTC as its example UDT and says stablecoin experiments are recommended on testnet only.",
+    "FiberNuts reference mint and Community Market faucet: claims pay RUSD denominated ecash in the browser. Melting ecash pays an external Fiber invoice and needs a routable RUSD channel, which is the thing we cannot open without RUSD first. Circular for this purpose.",
+    "Stable++ minting: RUSD is issued against BTC or CKB collateral on mainnet. No testnet mint route was found in the sources checked.",
+    "Self issuing an xUDT and calling it stable: rejected. It would prove the same mechanics cWBTC proved while faking the stability claim."
+  ],
+  "cwbtc_udt_tick_proof": {
+    "honesty_label": "cWBTC is a third party test token representing wrapped BTC. It is not stable and not RUSD. This section proves UDT channel funding, keysend ticks and cooperative close end to end, which is every step except holding the stable asset itself.",
+    "throwaway_nodes": {
+      "udt-hub": {
+        "rpc": 8327,
+        "p2p": 8328,
+        "address": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq07n6q9vv5u6wmgg64epkjfrczu36wzx6sz57hlk",
+        "lock_args": "0xfe9e8056329cd3b6846ab90da491e05c8e9c236a"
+      },
+      "udt-flat": {
+        "rpc": 8337,
+        "p2p": 8338,
+        "address": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq0xazgxux8kn5cgru7q97q9xycfjayllpqa8acva",
+        "lock_args": "0xe6e8906e18f69d3081f3c02f805313099749ff84"
+      }
+    },
+    "node_dirs": "/tmp/cl-udt/udt-hub and /tmp/cl-udt/udt-flat (not nodes/hub or nodes/flat-*)",
+    "cwbtc_script": {
+      "code_hash": "0x25c29dc317811a6f6f3985a7a9ebc4838bd388d19d0feeecf0bcd60f6c0975bb",
+      "hash_type": "type",
+      "args": "0x9a1086531ed6dc69e0bd44cef5278e03faf3015b31aff60b08fb87663ce8507100000000"
+    },
+    "whitelist_change": "cWBTC entry added to the two throwaway node configs only, following the official Fiber transfer guide. Existing node configs were not edited.",
+    "ckb_faucet_claim_ids": {
+      "udt_hub": "709989",
+      "udt_flat": "709990",
+      "amount_ckb_each": 10000
+    },
+    "cwbtc_faucet": {
+      "claim_id": "uDb9FEa-iRUuLRJMsn",
+      "amount_raw": 10000000000,
+      "amount": "100 cWBTC",
+      "tx_hash": "0x09cea732f0fc73c903cab23828b953a449bc462e4c190cf00276fe8eb903a052",
+      "status": "confirmed"
+    },
+    "onchain_before_channel": {
+      "ckb": {
+        "udt-hub": {
+          "cells": 1,
+          "capacity_ckb": 10000.0,
+          "udt_raw": 0,
+          "samples": []
+        },
+        "udt-flat": {
+          "cells": 2,
+          "capacity_ckb": 10200.0,
+          "udt_raw": 0,
+          "samples": []
+        }
+      },
+      "udt_flat_cwbtc": {
+        "cells": 1,
+        "capacity_ckb": 200.0,
+        "udt_raw": 10000000000,
+        "samples": [
+          {
+            "out_point": {
+              "index": "0x0",
+              "tx_hash": "0x09cea732f0fc73c903cab23828b953a449bc462e4c190cf00276fe8eb903a052"
+            },
+            "capacity_ckb": 200.0,
+            "udt_raw": 10000000000
+          }
+        ]
+      }
+    },
+    "hub_pubkey": "0227b93395316f3b81671e1ec46be84a6654a44483b66071f3d68bf17e9d8d41d4",
+    "flat_pubkey": "035863d43a826c1386efae41555346ce189e8e44419543371607d0698667a74e4e",
+    "open_channel_params": {
+      "pubkey": "0227b93395316f3b81671e1ec46be84a6654a44483b66071f3d68bf17e9d8d41d4",
+      "funding_amount": "0x77359400",
+      "public": false,
+      "funding_udt_type_script": {
+        "code_hash": "0x25c29dc317811a6f6f3985a7a9ebc4838bd388d19d0feeecf0bcd60f6c0975bb",
+        "hash_type": "type",
+        "args": "0x9a1086531ed6dc69e0bd44cef5278e03faf3015b31aff60b08fb87663ce8507100000000"
+      }
+    },
+    "open_channel_response": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "temporary_channel_id": "0xb7d87b5eee35f099d6814f4e5f143a8538168b3ba74cec6981dcc949ea5b9543"
+      }
+    },
+    "channel_id": "0x590f2240f6919ab4f21d36b83d041f4c5dc275760f336a1ca078773f949d4350",
+    "funding_tx_hash": "0x60aba50b8abd161d231f9a32a74d3cdf8ce36624f413c45c0ff3ee040e6add90",
+    "funding_tx_status": "committed, block 0x16502b4, output 0 capacity 370 CKB (185 CKB reserve per side) carrying 2000000000 raw cWBTC",
+    "channel_ready": {
+      "flat_view": [
+        {
+          "channel_id": "0x590f2240f6919ab4f21d36b83d041f4c5dc275760f336a1ca078773f949d4350",
+          "state": "ChannelReady",
+          "local_balance_raw": 2000000000,
+          "remote_balance_raw": 0,
+          "funding_udt_type_script": {
+            "code_hash": "0x25c29dc317811a6f6f3985a7a9ebc4838bd388d19d0feeecf0bcd60f6c0975bb",
+            "hash_type": "type",
+            "args": "0x9a1086531ed6dc69e0bd44cef5278e03faf3015b31aff60b08fb87663ce8507100000000"
+          },
+          "channel_outpoint": "0x60aba50b8abd161d231f9a32a74d3cdf8ce36624f413c45c0ff3ee040e6add9000000000",
+          "pubkey": "0227b93395316f3b81671e1ec46be84a6654a44483b66071f3d68bf17e9d8d41d4"
+        }
+      ],
+      "hub_view": [
+        {
+          "channel_id": "0x590f2240f6919ab4f21d36b83d041f4c5dc275760f336a1ca078773f949d4350",
+          "state": "ChannelReady",
+          "local_balance_raw": 0,
+          "remote_balance_raw": 2000000000,
+          "funding_udt_type_script": {
+            "code_hash": "0x25c29dc317811a6f6f3985a7a9ebc4838bd388d19d0feeecf0bcd60f6c0975bb",
+            "hash_type": "type",
+            "args": "0x9a1086531ed6dc69e0bd44cef5278e03faf3015b31aff60b08fb87663ce8507100000000"
+          },
+          "channel_outpoint": "0x60aba50b8abd161d231f9a32a74d3cdf8ce36624f413c45c0ff3ee040e6add9000000000",
+          "pubkey": "035863d43a826c1386efae41555346ce189e8e44419543371607d0698667a74e4e"
+        }
+      ]
+    },
+    "onchain_after_channel_open": {
+      "udt_flat_cwbtc": {
+        "cells": 1,
+        "capacity_ckb": 146.0,
+        "udt_raw": 8000000000,
+        "samples": [
+          {
+            "out_point": {
+              "index": "0x1",
+              "tx_hash": "0x60aba50b8abd161d231f9a32a74d3cdf8ce36624f413c45c0ff3ee040e6add90"
+            },
+            "capacity_ckb": 146.0,
+            "udt_raw": 8000000000
+          }
+        ]
+      },
+      "udt_hub_cwbtc": {
+        "cells": 0,
+        "capacity_ckb": 0.0,
+        "udt_raw": 0,
+        "samples": []
+      }
+    },
+    "ticks": [
+      {
+        "tick": 1,
+        "amount_raw": 1000000,
+        "amount_cwbtc": 0.01,
+        "payment_hash": "0x12419b061c50cda1b1d01b4e4c2931de32b94d431798bbda85b6955ce4f00d8b",
+        "status": "Success",
+        "fee_raw": 0
+      },
+      {
+        "tick": 2,
+        "amount_raw": 1000000,
+        "amount_cwbtc": 0.01,
+        "payment_hash": "0xd5f03aa8d44bd679248fe2ea25d48050ea428e309137c94ac6d81c27f9d00342",
+        "status": "Success",
+        "fee_raw": 0
+      },
+      {
+        "tick": 3,
+        "amount_raw": 1000000,
+        "amount_cwbtc": 0.01,
+        "payment_hash": "0x2c6e320763d7f0809e0ca029f82d6740f020c735f24993d6477158e29bc38625",
+        "status": "Success",
+        "fee_raw": 0
+      }
+    ],
+    "channel_after_ticks": {
+      "flat_view": [
+        {
+          "channel_id": "0x590f2240f6919ab4f21d36b83d041f4c5dc275760f336a1ca078773f949d4350",
+          "state": "ChannelReady",
+          "local_balance_raw": 1997000000,
+          "remote_balance_raw": 3000000,
+          "funding_udt_type_script": {
+            "code_hash": "0x25c29dc317811a6f6f3985a7a9ebc4838bd388d19d0feeecf0bcd60f6c0975bb",
+            "hash_type": "type",
+            "args": "0x9a1086531ed6dc69e0bd44cef5278e03faf3015b31aff60b08fb87663ce8507100000000"
+          },
+          "channel_outpoint": "0x60aba50b8abd161d231f9a32a74d3cdf8ce36624f413c45c0ff3ee040e6add9000000000",
+          "pubkey": "0227b93395316f3b81671e1ec46be84a6654a44483b66071f3d68bf17e9d8d41d4"
+        }
+      ],
+      "hub_view": [
+        {
+          "channel_id": "0x590f2240f6919ab4f21d36b83d041f4c5dc275760f336a1ca078773f949d4350",
+          "state": "ChannelReady",
+          "local_balance_raw": 3000000,
+          "remote_balance_raw": 1997000000,
+          "funding_udt_type_script": {
+            "code_hash": "0x25c29dc317811a6f6f3985a7a9ebc4838bd388d19d0feeecf0bcd60f6c0975bb",
+            "hash_type": "type",
+            "args": "0x9a1086531ed6dc69e0bd44cef5278e03faf3015b31aff60b08fb87663ce8507100000000"
+          },
+          "channel_outpoint": "0x60aba50b8abd161d231f9a32a74d3cdf8ce36624f413c45c0ff3ee040e6add9000000000",
+          "pubkey": "035863d43a826c1386efae41555346ce189e8e44419543371607d0698667a74e4e"
+        }
+      ]
+    },
+    "shutdown": "cooperative, force false",
+    "shutdown_tx_hash": "0x0f3956bc37ead794b7040adadd08789fe1dce5d8a7b067f8067bed128b190648",
+    "shutdown_tx_status": "committed, block 0x16502c1, output 0 pays hub 3000000 raw cWBTC, output 1 pays flat 1997000000 raw cWBTC",
+    "channel_final_state": "Closed",
+    "onchain_final": {
+      "ckb": {
+        "udt-hub": {
+          "cells": 2,
+          "capacity_ckb": 9999.99999754,
+          "udt_raw": 0,
+          "samples": []
+        },
+        "udt-flat": {
+          "cells": 3,
+          "capacity_ckb": 10199.99998353,
+          "udt_raw": 0,
+          "samples": []
+        }
+      },
+      "udt_flat_cwbtc": {
+        "cells": 2,
+        "capacity_ckb": 330.99999225,
+        "udt_raw": 9997000000,
+        "samples": [
+          {
+            "out_point": {
+              "index": "0x1",
+              "tx_hash": "0x60aba50b8abd161d231f9a32a74d3cdf8ce36624f413c45c0ff3ee040e6add90"
+            },
+            "capacity_ckb": 146.0,
+            "udt_raw": 8000000000
+          },
+          {
+            "out_point": {
+              "index": "0x1",
+              "tx_hash": "0x0f3956bc37ead794b7040adadd08789fe1dce5d8a7b067f8067bed128b190648"
+            },
+            "capacity_ckb": 184.99999225,
+            "udt_raw": 1997000000
+          }
+        ]
+      },
+      "udt_hub_cwbtc": {
+        "cells": 1,
+        "capacity_ckb": 185.0,
+        "udt_raw": 3000000,
+        "samples": [
+          {
+            "out_point": {
+              "index": "0x0",
+              "tx_hash": "0x0f3956bc37ead794b7040adadd08789fe1dce5d8a7b067f8067bed128b190648"
+            },
+            "capacity_ckb": 185.0,
+            "udt_raw": 3000000
+          }
+        ]
+      }
+    },
+    "reconciliation": "Funded 2000000000 raw. Three ticks of 1000000 raw moved exactly 3000000 raw flat to hub, fee 0. Channel balances after ticks: flat 1997000000, hub 3000000. After close, on chain cWBTC: flat 9997000000 raw (8000000000 change plus 1997000000 returned), hub 3000000 raw. Total 10000000000 raw, exactly the faucet amount. Nothing created or lost.",
+    "finished_utc": "2026-12-15T16:35:51Z"
+  },
+  "cleanup": "All processes started for this investigation (relay, existing hub, existing flat-a, throwaway udt hub, throwaway udt flat) were stopped afterwards, restoring the state found at the start where no local node was running. Throwaway node data remains in /tmp/cl-udt. Nothing was submitted, uploaded or published.",
+  "sources": [
+    "https://www.fiber.world/docs/quick-start/transfer-stablecoin",
+    "https://www.fiber.world/docs/quick-start/run-a-node",
+    "https://github.com/code3ks/fibernuts",
+    "https://talk.nervos.org/t/fibernuts-community-market-a-testnet-app-for-cashu-fiber/10792/2",
+    "https://faucet-cwbtc.ckb.dev/api/info"
+  ]
+}

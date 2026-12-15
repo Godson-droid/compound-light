@@ -292,6 +292,8 @@ export function createApp(opts = {}) {
       if (req.method === "OPTIONS") return send(res, 204, "");
       if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html"))
         return send(res, 200, readFileSync(join(ROOT, "web", "index.html"), "utf8"), "text/html; charset=utf-8");
+      if (req.method === "GET" && (url.pathname === "/survey" || url.pathname === "/survey.html"))
+        return send(res, 200, readFileSync(join(ROOT, "web", "survey.html"), "utf8"), "text/html; charset=utf-8");
       if (req.method === "GET" && url.pathname === "/api/health") {
         // Liveness is 200 as soon as HTTP binds so the host port scan
         // and health check pass during bootstrap; readiness (nodes up

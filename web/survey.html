@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compound Light survey. How should compounds share generator costs?</title>
+<meta name="description" content="Five minute anonymous survey for Lagos compound residents and managers. How generator fuel levies work today, and whether paying only for minutes used would be fairer.">
+<meta property="og:title" content="Compound Light survey">
+<meta property="og:description" content="Resident or manager in a compound with a shared generator? Five minutes, anonymous, no selling. Tell us how the fuel levy really works.">
+<meta property="og:type" content="website">
+<style>
+:root{
+  --bg:#07120e; --panel:#0c1f17; --panel2:#10291d; --line:#1d3a2b;
+  --ink:#eafff3; --muted:#9fc7ae; --lime:#b6f09c; --green:#2fbf71;
+  --amber:#ffc857; --red:#ff7a6b; --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(900px 500px at 85% -5%,#14532d55,transparent),var(--bg);
+  color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  line-height:1.5;padding-bottom:96px}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px 40px}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.logo{display:flex;gap:10px;align-items:center;font-weight:800;font-size:19px;white-space:nowrap}
+.logo .dot{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--lime),var(--green));
+  display:grid;place-items:center;color:#06281a;font-size:17px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--muted);font-size:13px;white-space:nowrap}
+@media(max-width:420px){.logo{font-size:16px}.pill{font-size:12px;padding:5px 9px}}
+.pill b{color:var(--lime)}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.12;letter-spacing:-.02em}
+h1 .hl{color:var(--lime)}
+.sub{color:var(--muted);font-size:16px;margin:14px 0 18px}
+.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:var(--radius);padding:20px;margin-top:18px}
+.card h2{font-size:19px;margin-bottom:6px}
+.card .hint{color:var(--muted);font-size:14px;margin-bottom:14px}
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+@media(max-width:560px){.trust{grid-template-columns:1fr}}
+.trust div{border:1px solid var(--line);border-radius:14px;padding:12px;font-size:14px;color:var(--muted)}
+.trust b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+.progresswrap{position:sticky;top:0;z-index:5;background:#07120ee8;backdrop-filter:blur(6px);
+  padding:10px 0 8px;margin-top:18px}
+.progresslabel{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px}
+.progress{height:9px;background:#173325;border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--lime));transition:width .3s}
+fieldset{border:0;margin-top:20px;scroll-margin-bottom:110px;scroll-margin-top:70px}
+fieldset:first-of-type{margin-top:6px}
+legend{font-weight:700;font-size:16px;margin-bottom:4px;padding:0}
+.qhint{color:var(--muted);font-size:13.5px;margin-bottom:10px}
+.req{color:var(--amber);font-size:13px;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:9px}
+.opts label{border:1px solid var(--line);border-radius:999px;padding:10px 15px;cursor:pointer;
+  font-size:15px;color:var(--ink);background:#0a1a12;user-select:none}
+.opts label:has(input:checked){background:var(--lime);color:#06281a;border-color:var(--lime);font-weight:700}
+.opts input{position:absolute;opacity:0;pointer-events:none}
+.opts label:focus-within{outline:2px solid var(--amber);outline-offset:2px}
+input[type=text],input[type=tel],textarea,select{width:100%;background:#0a1a12;color:var(--ink);
+  border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;margin-top:4px}
+textarea{min-height:84px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--green);border-color:var(--green)}
+.consent{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);
+  border-radius:14px;padding:14px;background:#0a1a12;cursor:pointer}
+.consent input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--green)}
+.rolegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:560px){.rolegrid{grid-template-columns:1fr}}
+.rolegrid label{border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;background:#0a1a12}
+.rolegrid label:has(input:checked){border-color:var(--lime);background:#123324}
+.rolegrid input{position:absolute;opacity:0}
+.rolegrid b{display:block;font-size:16px;margin-bottom:3px}
+.rolegrid span{color:var(--muted);font-size:13.5px}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:14px 20px;font-weight:700;font-size:16px}
+.btn-wa{background:#25d366;color:#052e16}
+.btn-lime{background:var(--lime);color:#06281a}
+.btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn-small{padding:10px 16px;font-size:14px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.stickybar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#07120ef2;
+  border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
+.stickybar .inner{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.stickybar button{flex:1}
+.stickybar .note{flex:1.2;color:var(--muted);font-size:13px}
+@media(max-width:560px){.stickybar .note{display:none}}
+pre#preview{white-space:pre-wrap;word-break:break-word;background:#0a1a12;border:1px solid var(--line);
+  border-radius:14px;padding:14px;font-size:14px;color:#cdeeda;max-height:340px;overflow:auto}
+.status{font-size:14px;margin-top:12px;min-height:21px}
+.status.ok{color:var(--lime)} .status.err{color:var(--red)} .status.warn{color:var(--amber)}
+.small{color:var(--muted);font-size:13.5px;margin-top:12px}
+footer{color:var(--muted);font-size:13.5px;margin-top:28px;text-align:center}
+a{color:var(--lime)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo"><span class="dot" aria-hidden="true">&#9889;</span> Compound Light</div>
+  <div class="pill"><b>5 minutes</b> &middot; anonymous</div>
+</header>
+
+<h1>Same levy whether you travelled all month or ran two ACs nightly. <span class="hl">Fair?</span></h1>
+<p class="sub">We are researching how Lagos compounds share generator fuel costs, and whether
+paying only for the minutes you use, capped at an amount you choose, with unused money returned
+the moment grid power comes back, would work better than the flat levy.</p>
+
+<div class="trust">
+  <div><b>No selling</b>Nothing to buy, no sign up, no payment asked.</div>
+  <div><b>Anonymous</b>We never ask your name. See the WhatsApp note below before sending.</div>
+  <div><b>Your words count</b>Answers decide whether this gets built at all.</div>
+</div>
+
+<div class="progresswrap" aria-hidden="true">
+  <div class="progresslabel"><span id="progressText">Start with your role</span><span id="draftText"></span></div>
+  <div class="progress"><i id="progressBar"></i></div>
+</div>
+
+<form id="survey" novalidate>
+
+<section class="card" aria-labelledby="consentH">
+  <h2 id="consentH">Before you start</h2>
+  <p class="hint">Hello, I am researching how compounds share generator fuel costs. Five minutes,
+  anonymous, no selling, answers used only to decide whether to build a fairer billing tool.
+  You can stop at any point. Nothing is sent until you tap the WhatsApp button yourself, and
+  you will see the exact message first. WhatsApp shows the sender number to whoever receives
+  your message, so if you would rather not share your number, use Copy answers instead and
+  send the text any way you like.</p>
+  <label class="consent">
+    <input type="checkbox" id="consent" data-label="Consent">
+    <span>That is okay. I agree to answer anonymously for research only. <span class="req">required</span></span>
+  </label>
+</section>
+
+<section class="card" aria-labelledby="roleH">
+  <h2 id="roleH">Who are you in the compound?</h2>
+  <p class="hint">Pick one. The questions change to fit your side of the levy. <span class="req">required</span></p>
+  <div class="rolegrid" role="radiogroup" aria-label="Your role">
+    <label><input type="radio" name="role" value="Resident" data-label="Role">
+      <b>Resident</b><span>You pay the generator levy.</span></label>
+    <label><input type="radio" name="role" value="Manager or estate executive" data-label="Role">
+      <b>Manager</b><span>You collect the levy or run the estate.</span></label>
+    <label><input type="radio" name="role" value="Generator service or inverter installer" data-label="Role">
+      <b>Service firm</b><span>You service generators or install inverters.</span></label>
+  </div>
+
+  <fieldset data-required>
+    <legend>Which area is the compound in? <span class="req">required</span></legend>
+    <div class="opts">
+      <label><input type="radio" name="area" value="Lekki or Ajah" data-label="Area">Lekki or Ajah</label>
+      <label><input type="radio" name="area" value="Ikeja" data-label="Area">Ikeja</label>
+      <label><input type="radio" name="area" value="Surulere" data-label="Area">Surulere</label>
+      <label><input type="radio" name="area" value="Another part of Lagos" data-label="Area">Another part of Lagos</label>
+      <label><input type="radio" name="area" value="Outside Lagos" data-label="Area">Outside Lagos</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>How many flats share the generator?</legend>
+    <p class="qhint">Best guess is fine.</p>
+    <div class="opts">
+      <label><input type="radio" name="flats" value="2 to 5 flats" data-label="Flats sharing">2 to 5</label>
+      <label><input type="radio" name="flats" value="6 to 12 flats" data-label="Flats sharing">6 to 12</label>
+      <label><input type="radio" name="flats" value="13 to 24 flats" data-label="Flats sharing">13 to 24</label>
+      <label><input type="radio" name="flats" value="25 or more flats" data-label="Flats sharing">25 or more</label>
+      <label><input type="radio" name="flats" value="Not sure" data-label="Flats sharing">Not sure</label>
+    </div>
+  </fieldset>
+</section>
+
+<!-- RESIDENT -->
+<section class="card" data-role-section="Resident" hidden aria-labelledby="resH">
+  <h2 id="resH">Resident questions</h2>
+  <p class="hint">About five minutes. Short answers are welcome.</p>
+
+  <fieldset data-required>
+    <legend>Your monthly generator levy is about <span class="req">required</span></legend>
+    <div class="opts">
+      <label><input type="radio" name="r_levy" value="Under 20,000 naira" data-label="Monthly levy">Under &#8358;20k</label>
+      <label><input type="radio" name="r_levy" value="20,000 to 40,000 naira" data-label="Monthly levy">&#8358;20k to 40k</label>
+      <label><input type="radio" name="r_levy" value="40,000 to 80,000 naira" data-label="Monthly levy">&#8358;40k to 80k</label>
+      <label><input type="radio" name="r_levy" value="Over 80,000 naira" data-label="Monthly levy">Over &#8358;80k</label>
+      <label><input type="radio" name="r_levy" value="No levy, we each run our own" data-label="Monthly levy">No levy</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>How is the levy calculated?</legend>
+    <div class="opts">
+      <label><input type="radio" name="r_calc" value="Same flat amount for every flat" data-label="Levy calculation">Same for every flat</label>
+      <label><input type="radio" name="r_calc" value="Bands by flat size or load" data-label="Levy calculation">Bands by size or load</label>
+      <label><input type="radio" name="r_calc" value="Metered by usage already" data-label="Levy calculation">Metered already</label>
+      <label><input type="radio" name="r_calc" value="Not sure how it is calculated" data-label="Levy calculation">Not sure</label>
+    </div>
+  </fieldset>
+
+  <fieldset data-required>
+    <legend>Nights you are actually home in a normal month <span class="req">required</span></legend>
+    <div class="opts">
+      <label><input type="radio" name="r_nights" value="Under 10 nights" data-label="Nights home">Under 10</label>
+      <label><input type="radio" name="r_nights" value="10 to 20 nights" data-label="Nights home">10 to 20</label>
+      <label><input type="radio" name="r_nights" value="Over 20 nights" data-label="Nights home">Over 20</label>
+    </div>
+  </fieldset>
+
+  <fieldset data-required>
+    <legend>Biggest load you run on generator power <span class="req">required</span></legend>
+    <div class="opts">
+      <label><input type="radio" name="r_load" value="Lights and fan" data-label="Biggest load">Lights and fan</label>
+      <label><input type="radio" name="r_load" value="Fridge" data-label="Biggest load">Fridge</label>
+      <label><input type="radio" name="r_load" value="One AC" data-label="Biggest load">One AC</label>
+      <label><input type="radio" name="r_load" value="Two or more AC" data-label="Biggest load">Two or more AC</label>
+      <label><input type="radio" name="r_load" value="Pumping machine or other heavy load" data-label="Biggest load">Pumping machine</label>
+    </div>
+  </fieldset>
+
+  <fieldset data-required>
+    <legend>The levy feels <span class="req">required</span></legend>
+    <div class="opts">
+      <label><input type="radio" name="r_fair" value="Fair" data-label="Levy fairness">Fair</label>
+      <label><input type="radio" name="r_fair" value="Sometimes unfair" data-label="Levy fairness">Sometimes unfair</label>
+      <label><input type="radio" name="r_fair" value="Very unfair" data-label="Levy fairness">Very unfair</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Have you ever felt the levy was unfair? What happened?</legend>
+    <p class="qhint">In your own words. No names needed.</p>
+    <textarea name="r_story" data-label="Unfair levy story" maxlength="600" placeholder="For example, I travelled for three weeks and still paid in full"></textarea>
+  </fieldset>
+
+  <fieldset data-required>
+    <legend>Pay only for minutes you use, capped at an amount you choose, unused money returned the moment grid power returns. You would <span class="req">required</span></legend>
+    <div class="opts">
+      <label><input type="radio" name="r_pref" value="Prefer pay per minute" data-label="Pay per minute preference">Prefer it</label>
+      <label><input type="radio" name="r_pref" value="Prefer the levy" data-label="Pay per minute preference">Prefer the levy</label>
+      <label><input type="radio" name="r_pref" value="Need to see it work first" data-label="Pay per minute preference">Need to see it work first</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Why? In your words</legend>
+    <textarea name="r_why" data-label="Preference reason" maxlength="600"></textarea>
+  </fieldset>
+
+  <fieldset>
+    <legend>How would you want to pay?</legend>
+    <div class="opts">
+      <label><input type="checkbox" name="r_pay" value="Bank transfer" data-label="Preferred payment">Bank transfer</label>
+      <label><input type="checkbox" name="r_pay" value="USSD" data-label="Preferred payment">USSD</label>
+      <label><input type="checkbox" name="r_pay" value="Card" data-label="Preferred payment">Card</label>
+      <label><input type="checkbox" name="r_pay" value="Cash to the manager" data-label="Preferred payment">Cash to manager</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>What phone do you use?</legend>
+    <div class="opts">
+      <label><input type="radio" name="r_phone" value="Android smartphone" data-label="Phone">Android</label>
+      <label><input type="radio" name="r_phone" value="iPhone" data-label="Phone">iPhone</label>
+      <label><input type="radio" name="r_phone" value="Basic phone" data-label="Phone">Basic phone</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>What would make you distrust a system like this?</legend>
+    <textarea name="r_distrust" data-label="Distrust trigger" maxlength="600"></textarea>
+  </fieldset>
+</section>
+
+<!-- MANAGER -->
+<section class="card" data-role-section="Manager or estate executive" hidden aria-labelledby="mgrH">
+  <h2 id="mgrH">Manager questions</h2>
+  <p class="hint">About eight minutes. You are the buyer, so your blockers matter most.</p>
+
+  <fieldset>
+    <legend>What size is the generator, in kVA?</legend>
+    <input type="text" name="m_kva" data-label="Generator size" maxlength="60" placeholder="For example, 30 kVA diesel">
+  </fieldset>
+
+  <fieldset data-required>
+    <legend>Before anything else, what are your top three headaches running this compound? <span class="req">required</span></legend>
+    <p class="qhint">Whatever comes to mind first, in your words.</p>
+    <textarea name="m_headaches" data-label="Top three headaches unprompted" maxlength="700"></textarea>
+  </fieldset>
+
+  <fieldset data-required>
+    <legend>How is fuel money collected today? <span class="req">required</span></legend>
+    <div class="opts">
+      <label><input type="radio" name="m_collect" value="Flat levy, same for every flat" data-label="Collection method">Flat levy</label>
+      <label><input type="radio" name="m_collect" value="Per flat band" data-label="Collection method">Per flat band</label>
+      <label><input type="radio" name="m_collect" value="Metered by usage already" data-label="Collection method">Metered already</label>
+      <label><input type="radio" name="m_collect" value="Other method" data-label="Collection method">Other</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>How much per flat per month, roughly?</legend>
+    <div class="opts">
+      <label><input type="radio" name="m_levy" value="Under 20,000 naira per flat" data-label="Levy per flat">Under &#8358;20k</label>
+      <label><input type="radio" name="m_levy" value="20,000 to 40,000 naira per flat" data-label="Levy per flat">&#8358;20k to 40k</label>
+      <label><input type="radio" name="m_levy" value="40,000 to 80,000 naira per flat" data-label="Levy per flat">&#8358;40k to 80k</label>
+      <label><input type="radio" name="m_levy" value="Over 80,000 naira per flat" data-label="Levy per flat">Over &#8358;80k</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>How many hours a night does it run, and who decides start and stop?</legend>
+    <input type="text" name="m_hours" data-label="Run hours and who decides" maxlength="200" placeholder="For example, 7pm to midnight, I decide with the chairman">
+  </fieldset>
+
+  <fieldset data-required>
+    <legend>How often do residents dispute the levy or the hours run? <span class="req">required</span></legend>
+    <div class="opts">
+      <label><input type="radio" name="m_dispute" value="Rarely or never" data-label="Dispute frequency">Rarely</label>
+      <label><input type="radio" name="m_dispute" value="A few times a month" data-label="Dispute frequency">A few times a month</label>
+      <label><input type="radio" name="m_dispute" value="Most weeks" data-label="Dispute frequency">Most weeks</label>
+      <label><input type="radio" name="m_dispute" value="Nearly every collection" data-label="Dispute frequency">Nearly every collection</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>What do they say, in their words?</legend>
+    <textarea name="m_dispute_quote" data-label="Dispute words verbatim" maxlength="600"></textarea>
+  </fieldset>
+
+  <fieldset>
+    <legend>How long does collection take each month, and how many flats pay late?</legend>
+    <input type="text" name="m_collection_time" data-label="Collection time and late flats" maxlength="200" placeholder="For example, two weeks of chasing, four flats late">
+  </fieldset>
+
+  <fieldset>
+    <legend>Who holds the fuel money between collection and purchase?</legend>
+    <div class="opts">
+      <label><input type="radio" name="m_custody" value="Manager holds it" data-label="Who holds fuel money">Manager</label>
+      <label><input type="radio" name="m_custody" value="Estate association account" data-label="Who holds fuel money">Estate account</label>
+      <label><input type="radio" name="m_custody" value="Chairman or treasurer holds it" data-label="Who holds fuel money">Chairman or treasurer</label>
+      <label><input type="radio" name="m_custody" value="Fuel vendor holds it" data-label="Who holds fuel money">Fuel vendor</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>If each flat prepaid a capped amount and paid only for minutes used, with unused money returned automatically when grid power comes back, what would worry you?</legend>
+    <textarea name="m_worry" data-label="Worry about capped pay per minute" maxlength="700"></textarea>
+  </fieldset>
+
+  <fieldset data-required>
+    <legend>What would you pay per compound per month for billing, collection and a dispute proof record, if residents paid less on average? <span class="req">required</span></legend>
+    <div class="opts">
+      <label><input type="radio" name="m_wtp" value="Nothing" data-label="Willingness to pay monthly">Nothing</label>
+      <label><input type="radio" name="m_wtp" value="Under 10,000 naira" data-label="Willingness to pay monthly">Under &#8358;10k</label>
+      <label><input type="radio" name="m_wtp" value="10,000 to 25,000 naira" data-label="Willingness to pay monthly">&#8358;10k to 25k</label>
+      <label><input type="radio" name="m_wtp" value="25,000 to 50,000 naira" data-label="Willingness to pay monthly">&#8358;25k to 50k</label>
+      <label><input type="radio" name="m_wtp" value="Over 50,000 naira" data-label="Willingness to pay monthly">Over &#8358;50k</label>
+      <label><input type="radio" name="m_wtp" value="Only a share of fuel money routed" data-label="Willingness to pay monthly">Only a share of fuel routed</label>
+    </div>
+  </fieldset>
+
+  <fieldset data-required>
+    <legend>Could we pilot in one compound for one month with the levy running in parallel, so nobody can lose? <span class="req">required</span></legend>
+    <div class="opts">
+      <label><input type="radio" name="m_pilot" value="Yes, in principle" data-label="Parallel pilot">Yes, in principle</label>
+      <label><input type="radio" name="m_pilot" value="Maybe, need details" data-label="Parallel pilot">Maybe, need details</label>
+      <label><input type="radio" name="m_pilot" value="No" data-label="Parallel pilot">No</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Who else must agree before a pilot?</legend>
+    <input type="text" name="m_who_agree" data-label="Who else must agree" maxlength="200">
+  </fieldset>
+
+  <fieldset>
+    <legend>Is there any rule or blocker that would stop metered billing here?</legend>
+    <p class="qhint">For example, an association rule, a landlord instruction, prepaid meters already fitted.</p>
+    <textarea name="m_blocker" data-label="Blocker" maxlength="600"></textarea>
+  </fieldset>
+</section>
+
+<!-- SERVICE FIRM -->
+<section class="card" data-role-section="Generator service or inverter installer" hidden aria-labelledby="svcH">
+  <h2 id="svcH">Service firm questions</h2>
+  <p class="hint">About three minutes. You see many compounds, so patterns matter.</p>
+
+  <fieldset data-required>
+    <legend>How many compounds do you serve in a normal month? <span class="req">required</span></legend>
+    <div class="opts">
+      <label><input type="radio" name="s_compounds" value="Under 5 compounds" data-label="Compounds served monthly">Under 5</label>
+      <label><input type="radio" name="s_compounds" value="5 to 15 compounds" data-label="Compounds served monthly">5 to 15</label>
+      <label><input type="radio" name="s_compounds" value="Over 15 compounds" data-label="Compounds served monthly">Over 15</label>
+    </div>
+  </fieldset>
+
+  <fieldset data-required>
+    <legend>How often do you hear residents fight over fuel money or hours run? <span class="req">required</span></legend>
+    <div class="opts">
+      <label><input type="radio" name="s_dispute" value="Rarely" data-label="Disputes heard">Rarely</label>
+      <label><input type="radio" name="s_dispute" value="Sometimes" data-label="Disputes heard">Sometimes</label>
+      <label><input type="radio" name="s_dispute" value="Very often" data-label="Disputes heard">Very often</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>What do residents or managers complain about most?</legend>
+    <textarea name="s_complaint" data-label="Most common complaint" maxlength="600"></textarea>
+  </fieldset>
+
+  <fieldset data-required>
+    <legend>If a fairer billing tool existed, would you introduce it to compounds you serve? <span class="req">required</span></legend>
+    <div class="opts">
+      <label><input type="radio" name="s_intro" value="Yes" data-label="Would introduce to compounds">Yes</label>
+      <label><input type="radio" name="s_intro" value="Maybe, if it works" data-label="Would introduce to compounds">Maybe, if it works</label>
+      <label><input type="radio" name="s_intro" value="No" data-label="Would introduce to compounds">No</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>What would stop compounds adopting it?</legend>
+    <textarea name="s_blocker" data-label="Adoption blocker" maxlength="600"></textarea>
+  </fieldset>
+</section>
+
+<section class="card" aria-labelledby="sendH">
+  <h2 id="sendH">Send your answers</h2>
+  <p class="hint">This page has no server and stores nothing. Your answers become one WhatsApp
+  message that you send yourself, or text you copy. Check the preview, then send.</p>
+  <pre id="preview" aria-live="polite">Your answers will appear here as you fill the form.</pre>
+  <p class="small" id="charCount"></p>
+  <div class="actions">
+    <button type="button" class="btn-wa" id="sendWa">Send via WhatsApp</button>
+    <button type="button" class="btn-ghost" id="copyBtn">Copy answers</button>
+    <button type="button" class="btn-ghost btn-small" id="clearBtn">Clear draft</button>
+  </div>
+  <p class="status" id="status" role="status"></p>
+  <p class="small">Drafts save on this phone only, so you can leave and come back. Clear draft
+  removes them. Optional, only if you want pilot news: leave a number below and it joins your
+  message. Leave it blank to stay fully anonymous.</p>
+  <input type="tel" name="followup" data-label="Optional follow up number" maxlength="30"
+    placeholder="Optional number for pilot news" autocomplete="off">
+</section>
+
+<section class="card" aria-labelledby="shareH">
+  <h2 id="shareH">Know another compound?</h2>
+  <p class="hint">Forward this survey to a resident or manager who argues about the levy.
+  Every honest answer helps, including no.</p>
+  <div class="actions">
+    <button type="button" class="btn-lime" id="shareWa">Share on WhatsApp</button>
+    <button type="button" class="btn-ghost" id="copyLink">Copy survey link</button>
+  </div>
+</section>
+
+</form>
+<footer>Compound Light research survey. No responses are published with names or numbers.
+Findings summary shared with respondents who ask.</footer>
+</div>
+
+<div class="stickybar">
+  <div class="inner">
+    <span class="note" id="stickyNote">Nothing sends until you tap send.</span>
+    <button type="button" class="btn-wa" id="sendWaSticky">Send via WhatsApp</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* Change this one line before sharing if responses should land on a
+   different WhatsApp number. Digits only, country code first, no plus.
+   A ?wa=234... link parameter overrides it for testing. */
+var WHATSAPP_NUMBER = "2348102756329";
+var params = new URLSearchParams(location.search);
+var waOverride = (params.get("wa") || "").replace(/\D/g, "");
+if (waOverride.length >= 10) WHATSAPP_NUMBER = waOverride;
+var REF = (params.get("ref") || "").replace(/[^a-zA-Z0-9 _]/g, "").slice(0, 40);
+var DRAFT_KEY = "compound-light-survey-draft-v1";
+
+var form = document.getElementById("survey");
+var preview = document.getElementById("preview");
+var statusEl = document.getElementById("status");
+var charCount = document.getElementById("charCount");
+
+function role() {
+  var r = form.querySelector('input[name="role"]:checked');
+  return r ? r.value : "";
+}
+function visibleSections() {
+  var r = role();
+  document.querySelectorAll("[data-role-section]").forEach(function (s) {
+    s.hidden = s.getAttribute("data-role-section") !== r;
+  });
+}
+function collect() {
+  var lines = [], seen = {};
+  form.querySelectorAll("[data-label]").forEach(function (el) {
+    var section = el.closest("[data-role-section]");
+    if (section && section.hidden) return;
+    var label = el.getAttribute("data-label"), value = "";
+    if (el.type === "checkbox" && el.id === "consent") {
+      value = el.checked ? "Yes" : "";
+    } else if (el.type === "radio" || el.type === "checkbox") {
+      if (!el.checked) return;
+      value = el.value;
+    } else {
+      value = el.value.trim();
+    }
+    if (!value) return;
+    if (seen[label]) { seen[label].push(value); }
+    else { seen[label] = [value]; lines.push(label); }
+  });
+  return lines.map(function (label) { return label + ": " + seen[label].join(", "); });
+}
+function buildMessage() {
+  var lines = collect();
+  var head = "Compound Light survey response";
+  if (REF) head += " (via " + REF + ")";
+  return head + "\n" + lines.join("\n");
+}
+function requiredSets() {
+  var sets = [];
+  form.querySelectorAll("fieldset[data-required]").forEach(function (fs) {
+    var section = fs.closest("[data-role-section]");
+    if (section && section.hidden) return;
+    sets.push(fs);
+  });
+  return sets;
+}
+function setAnswered(fs) {
+  return Array.from(fs.querySelectorAll("input, textarea, select")).some(function (el) {
+    return (el.type === "radio" || el.type === "checkbox") ? el.checked : el.value.trim() !== "";
+  });
+}
+function missing() {
+  var out = [];
+  if (!document.getElementById("consent").checked) out.push("consent at the top");
+  if (!role()) out.push("your role");
+  requiredSets().forEach(function (fs) {
+    if (!setAnswered(fs)) {
+      var legend = fs.querySelector("legend");
+      out.push(legend ? legend.textContent.replace(/\s*required\s*$/, "").trim() : "a required question");
+    }
+  });
+  return out;
+}
+function refresh() {
+  visibleSections();
+  var msg = buildMessage();
+  var answered = collect().length;
+  preview.textContent = answered ? msg : "Your answers will appear here as you fill the form.";
+  charCount.textContent = answered
+    ? msg.length + " characters. " + (msg.length > 1800
+        ? "That is long for a WhatsApp link. Shorten the written answers or use Copy answers."
+        : "Short enough for one WhatsApp message.")
+    : "";
+  var total = requiredSets().length + 2;
+  var done = total - missing().length;
+  var pct = Math.max(0, Math.min(100, Math.round(done / total * 100)));
+  document.getElementById("progressBar").style.width = pct + "%";
+  document.getElementById("progressText").textContent = !role()
+    ? "Start with your role"
+    : (missing().length === 0 ? "Ready to send" : pct + "% of required answers done");
+  document.getElementById("stickyNote").textContent = missing().length === 0
+    ? "Ready. Nothing sends until you tap send."
+    : "Still needed: " + missing()[0];
+}
+function saveDraft() {
+  var data = {};
+  form.querySelectorAll("input, textarea, select").forEach(function (el) {
+    if (!el.name && el.id !== "consent") return;
+    var key = el.id === "consent" ? "consent" : el.name;
+    if (el.type === "radio") { if (el.checked) data[key] = el.value; }
+    else if (el.type === "checkbox") {
+      data[key] = data[key] || [];
+      if (el.checked) data[key].push(el.id === "consent" ? "yes" : el.value);
+    } else if (el.value.trim()) data[key] = el.value;
+  });
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+    document.getElementById("draftText").textContent = "Draft saved on this phone";
+  } catch (e) { /* private mode, draft simply does not persist */ }
+}
+function restoreDraft() {
+  var raw;
+  try { raw = localStorage.getItem(DRAFT_KEY); } catch (e) { return; }
+  if (!raw) return;
+  var data;
+  try { data = JSON.parse(raw); } catch (e) { return; }
+  form.querySelectorAll("input, textarea, select").forEach(function (el) {
+    var key = el.id === "consent" ? "consent" : el.name;
+    if (!(key in data)) return;
+    if (el.type === "radio") el.checked = data[key] === el.value;
+    else if (el.type === "checkbox") {
+      el.checked = Array.isArray(data[key]) &&
+        (data[key].indexOf(el.value) !== -1 || data[key].indexOf("yes") !== -1);
+    } else el.value = data[key];
+  });
+  if (Object.keys(data).length) {
+    document.getElementById("draftText").textContent = "Draft restored from this phone";
+  }
+}
+function setStatus(text, cls) {
+  statusEl.textContent = text;
+  statusEl.className = "status " + (cls || "");
+}
+function sendWhatsApp() {
+  var miss = missing();
+  if (miss.length) {
+    setStatus("Still needed before sending: " + miss.join("; ") + ".", "err");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+  var url = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(buildMessage());
+  setStatus("Opening WhatsApp with your answers filled in. Tap send there to finish.", "ok");
+  window.open(url, "_blank", "noopener");
+}
+function copyText(text, doneMsg) {
+  function fallback() {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    ta.remove();
+    setStatus(ok ? doneMsg : "Copy did not work here. Long press the preview text to copy it.", ok ? "ok" : "warn");
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { setStatus(doneMsg, "ok"); }, fallback);
+  } else fallback();
+}
+function shareText() {
+  var url = location.origin + location.pathname;
+  return "Compound generator levy research, 5 minutes, anonymous, no selling. " +
+    "Resident or manager in a compound with a shared generator? " +
+    "Tell us how the fuel levy really works and whether paying only for minutes used would be fairer: " + url;
+}
+
+form.addEventListener("input", function () { refresh(); saveDraft(); });
+form.addEventListener("change", function () { refresh(); saveDraft(); });
+form.addEventListener("submit", function (e) { e.preventDefault(); sendWhatsApp(); });
+document.getElementById("sendWa").addEventListener("click", sendWhatsApp);
+document.getElementById("sendWaSticky").addEventListener("click", sendWhatsApp);
+document.getElementById("copyBtn").addEventListener("click", function () {
+  var miss = missing();
+  if (miss.length) setStatus("Copied what you have so far. Still missing: " + miss.join("; ") + ".", "warn");
+  copyText(buildMessage(), "Answers copied. Paste them anywhere to send.");
+});
+document.getElementById("clearBtn").addEventListener("click", function () {
+  try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+  form.reset();
+  document.getElementById("draftText").textContent = "";
+  refresh();
+  setStatus("Draft cleared from this phone.", "ok");
+});
+document.getElementById("shareWa").addEventListener("click", function () {
+  window.open("https://wa.me/?text=" + encodeURIComponent(shareText()), "_blank", "noopener");
+});
+document.getElementById("copyLink").addEventListener("click", function () {
+  copyText(shareText(), "Survey invitation copied. Paste it into WhatsApp status or a group.");
+});
+
+restoreDraft();
+refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+Section	Order	Question	Type	Required	Options	Help text	Branching
+Intro	1	Compound Light survey. How should compounds share generator costs?	Title and description	No		Five minute anonymous survey for Lagos compound residents and managers. No selling. Answers used only to decide whether to build a fairer billing tool. You can stop at any point.	
+Consent	2	That is okay. I agree to answer anonymously for research only.	Checkbox	Yes	I agree	Hello, I am researching how compounds share generator fuel costs. Five minutes, anonymous, no selling, answers used only to decide whether to build a fairer billing tool. You can stop at any point. Is that okay?	
+About you	3	Who are you in the compound?	Multiple choice	Yes	Resident | Manager or estate executive | Generator service or inverter installer	Pick one. The questions change to fit your side of the levy.	Resident goes to Resident section. Manager goes to Manager section. Service firm goes to Service firm section.
+About you	4	Which area is the compound in?	Multiple choice	Yes	Lekki or Ajah | Ikeja | Surulere | Another part of Lagos | Outside Lagos		
+About you	5	How many flats share the generator?	Multiple choice	No	2 to 5 | 6 to 12 | 13 to 24 | 25 or more | Not sure	Best guess is fine.	
+Resident	6	Your monthly generator levy is about	Multiple choice	Yes	Under 20,000 naira | 20,000 to 40,000 naira | 40,000 to 80,000 naira | Over 80,000 naira | No levy, we each run our own		
+Resident	7	How is the levy calculated?	Multiple choice	No	Same flat amount for every flat | Bands by flat size or load | Metered by usage already | Not sure how it is calculated		
+Resident	8	Nights you are actually home in a normal month	Multiple choice	Yes	Under 10 nights | 10 to 20 nights | Over 20 nights		
+Resident	9	Biggest load you run on generator power	Multiple choice	Yes	Lights and fan | Fridge | One AC | Two or more AC | Pumping machine or other heavy load		
+Resident	10	The levy feels	Multiple choice	Yes	Fair | Sometimes unfair | Very unfair		
+Resident	11	Have you ever felt the levy was unfair? What happened?	Paragraph	No		In your own words. No names needed.	
+Resident	12	Pay only for minutes you use, capped at an amount you choose, unused money returned the moment grid power returns. You would	Multiple choice	Yes	Prefer pay per minute | Prefer the levy | Need to see it work first		
+Resident	13	Why? In your words	Paragraph	No			
+Resident	14	How would you want to pay?	Checkboxes	No	Bank transfer | USSD | Card | Cash to the manager		
+Resident	15	What phone do you use?	Multiple choice	No	Android smartphone | iPhone | Basic phone		
+Resident	16	What would make you distrust a system like this?	Paragraph	No			
+Manager	17	What size is the generator, in kVA?	Short answer	No		For example, 30 kVA diesel.	
+Manager	18	Before anything else, what are your top three headaches running this compound?	Paragraph	Yes		Whatever comes to mind first, in your words. Keep this question before any dispute question so the answer stays unprompted for the scoring rubric.	
+Manager	19	How is fuel money collected today?	Multiple choice	Yes	Flat levy, same for every flat | Per flat band | Metered by usage already | Other method		
+Manager	20	How much per flat per month, roughly?	Multiple choice	No	Under 20,000 naira per flat | 20,000 to 40,000 naira per flat | 40,000 to 80,000 naira per flat | Over 80,000 naira per flat		
+Manager	21	How many hours a night does it run, and who decides start and stop?	Short answer	No		For example, 7pm to midnight, I decide with the chairman.	
+Manager	22	How often do residents dispute the levy or the hours run?	Multiple choice	Yes	Rarely or never | A few times a month | Most weeks | Nearly every collection		
+Manager	23	What do they say, in their words?	Paragraph	No			
+Manager	24	How long does collection take each month, and how many flats pay late?	Short answer	No		For example, two weeks of chasing, four flats late.	
+Manager	25	Who holds the fuel money between collection and purchase?	Multiple choice	No	Manager holds it | Estate association account | Chairman or treasurer holds it | Fuel vendor holds it		
+Manager	26	If each flat prepaid a capped amount and paid only for minutes used, with unused money returned automatically when grid power comes back, what would worry you?	Paragraph	No			
+Manager	27	What would you pay per compound per month for billing, collection and a dispute proof record, if residents paid less on average?	Multiple choice	Yes	Nothing | Under 10,000 naira | 10,000 to 25,000 naira | 25,000 to 50,000 naira | Over 50,000 naira | Only a share of fuel money routed		
+Manager	28	Could we pilot in one compound for one month with the levy running in parallel, so nobody can lose?	Multiple choice	Yes	Yes, in principle | Maybe, need details | No		
+Manager	29	Who else must agree before a pilot?	Short answer	No			
+Manager	30	Is there any rule or blocker that would stop metered billing here?	Paragraph	No		For example, an association rule, a landlord instruction, prepaid meters already fitted.	
+Service firm	31	How many compounds do you serve in a normal month?	Multiple choice	Yes	Under 5 compounds | 5 to 15 compounds | Over 15 compounds		
+Service firm	32	How often do you hear residents fight over fuel money or hours run?	Multiple choice	Yes	Rarely | Sometimes | Very often		
+Service firm	33	What do residents or managers complain about most?	Paragraph	No			
+Service firm	34	If a fairer billing tool existed, would you introduce it to compounds you serve?	Multiple choice	Yes	Yes | Maybe, if it works | No		
+Service firm	35	What would stop compounds adopting it?	Paragraph	No			
+Closing	36	Optional number for pilot news	Short answer	No		Leave blank to stay fully anonymous. Only fill this if you want pilot news.	
+Closing	37	Thank you. No responses are published with names or numbers. A findings summary is shared with respondents who ask.	Title and description	No			
