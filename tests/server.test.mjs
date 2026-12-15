@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { RateLimiter } from "../server/server.mjs";
+import { RateLimiter, RPC, FLAT_IDS } from "../server/server.mjs";
 
 test("rate limiter allows up to limit then refuses", () => {
   const rl = new RateLimiter(3, 60_000);
@@ -30,4 +30,18 @@ test("server caps amounts, minutes and sessions", () => {
   assert.ok(src.includes('gridReturn("session expired")'), "expiry auto releases holds");
   assert.ok(!src.includes("preimage: v.preimage") && !src.includes("preimage: h.preimage"),
     "preimages never leave the server");
+});
+
+test("slim two node architecture keeps three flat accounts", () => {
+  assert.deepEqual(Object.keys(RPC).sort(), ["hub", "residents"]);
+  assert.deepEqual(FLAT_IDS, ["flat-a", "flat-b", "flat-c"]);
+  const src = readFileSync(new URL("../server/server.mjs", import.meta.url), "utf8");
+  assert.ok(!src.includes('rpc(flat,'), "holds paid from residents node");
+  assert.ok(!src.includes("rpc(ch.flatId"), "ticks paid from residents node");
+  const boot = readFileSync(new URL("../deploy/bootstrap.py", import.meta.url), "utf8");
+  assert.ok(boot.includes('"residents"') && !boot.includes('"flat-b":'));
+  assert.ok(boot.includes("sync_network_graph: false"));
+  const entry = readFileSync(new URL("../deploy/entrypoint.sh", import.meta.url), "utf8");
+  assert.ok(entry.includes("for n in hub residents"));
+  assert.ok(entry.includes("max-old-space-size=32"));
 });

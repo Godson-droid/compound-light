@@ -77,6 +77,14 @@ if (existsSync(livePath)) {
   const tickCkb = last.ticks.reduce((a,t)=>a+t.amountCkb,0);
   check("live hub balance reconciles with ticks", near(hubGain, tickCkb),
     `gain ${hubGain.toFixed(4)} = ticks ${tickCkb.toFixed(4)} CKB`);
+  if (last.balancesAfter.residents) {
+    const resLoss = last.balancesBefore.residents.reduce((a,c)=>a+c.local_ckb,0)
+      - last.balancesAfter.residents.reduce((a,c)=>a+c.local_ckb,0);
+    check("live residents balance reconciles (slim two node)", near(resLoss, tickCkb),
+      `loss ${resLoss.toFixed(4)} = ticks ${tickCkb.toFixed(4)} CKB`);
+    check("live session three distinct flat holds",
+      new Set(Object.values(last.holds).map(h => h.paymentHash)).size === 3);
+  }
 }
 console.log(fail === 0 ? "\nALL CHECKS PASS" : `\n${fail} CHECKS FAILED`);
 process.exit(fail ? 1 : 0);

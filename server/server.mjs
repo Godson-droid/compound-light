@@ -1,6 +1,10 @@
 // Compound Light live judge server.
 // Serves the page and drives REAL Fiber testnet payments on pre-funded
-// fnn nodes (hub + 3 flats, channels already open). Disposable testnet
+// fnn nodes. Slim two-node live architecture for 512 MB hosts: one hub
+// node plus one residents node carrying three separate flat accounts,
+// each with its own cap hold invoice and tick accounting on one channel.
+// (The evidence night used separate flat nodes; see evidence/.)
+// Disposable testnet
 // funds only. Rate limited, one active session, capped amounts, session
 // expiry auto-releases holds. Signed meter oracle gates every tick.
 import { createServer } from "node:http";
@@ -13,8 +17,10 @@ import { makeMeter, signReading, makeVerifier, verifyReading } from "../src/mete
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = Number(process.env.PORT || 8787);
-const RPC = { hub: 8227, "flat-a": 8237, "flat-b": 8247, "flat-c": 8257 };
-const P2P = { hub: 8228 };
+export const RPC = { hub: Number(process.env.HUB_RPC_PORT || 8227),
+  residents: Number(process.env.RESIDENTS_RPC_PORT || 8237) };
+const P2P = { hub: Number(process.env.HUB_P2P_PORT || 8228) };
+export const FLAT_IDS = ["flat-a", "flat-b", "flat-c"];
 const CKB = 100_000_000, SHANNONS_PER_KOBO = 10_000;
 const MINUTE_COST = 18700; // kobo = 1.87 testnet CKB at demo scale 1 CKB = NGN100
 const CAPS = { "flat-a": 200000, "flat-b": 120000, "flat-c": 150000 }; // kobo
@@ -72,18 +78,12 @@ async function channelBalances() {
 }
 async function ensurePeers() {
   const hub = await rpc("hub", "node_info");
-  for (const flat of ["flat-a", "flat-b", "flat-c"]) {
-    try { await rpc(flat, "connect_peer", [{ pubkey: hub.pubkey, address: `/ip4/127.0.0.1/tcp/${P2P.hub}` }]); }
-    catch { /* already connected */ }
-  }
-  // wait until every flat actually sees the hub peer, routes need it
+  try { await rpc("residents", "connect_peer",
+    [{ pubkey: hub.pubkey, address: `/ip4/127.0.0.1/tcp/${P2P.hub}` }]); }
+  catch { /* already connected */ }
   for (let i = 0; i < 20; i++) {
-    let ok = true;
-    for (const flat of ["flat-a", "flat-b", "flat-c"]) {
-      const { peers } = await rpc(flat, "list_peers");
-      if (!peers.some(p => p.pubkey === hub.pubkey)) ok = false;
-    }
-    if (ok) break;
+    const { peers } = await rpc("residents", "list_peers");
+    if (peers.some(p => p.pubkey === hub.pubkey)) break;
     await sleep(500);
   }
   await sleep(1500); // channel reestablish after reconnect
@@ -148,7 +148,7 @@ async function createSession() {
     const inv = await rpc("hub", "new_invoice", [{ amount: hx(cap * SHANNONS_PER_KOBO),
       currency: "Fibt", payment_hash: paymentHash,
       description: `Compound Light live cap hold ${flat}`, expiry: hx(3600), hash_algorithm: "sha256" }]);
-    await rpc(flat, "send_payment", [{ invoice: inv.invoice_address }]);
+    await rpc("residents", "send_payment", [{ invoice: inv.invoice_address }]);
     const st = await waitInvoice("hub", paymentHash, ["Received"]);
     session.holds[flat] = { preimage, paymentHash, invoice: inv.invoice_address,
       capKobo: cap, status: st.status };
@@ -176,9 +176,9 @@ async function doTick() {
     const charges = s.engine.tick("live-minute-" + reading.minute);
     for (const ch of charges) {
       const amountShannons = ch.amount * SHANNONS_PER_KOBO;
-      const pay = await rpc(ch.flatId, "send_payment",
+      const pay = await rpc("residents", "send_payment",
         [{ target_pubkey: s.hubPubkey, amount: hx(amountShannons), keysend: true }]);
-      const done = await waitPayment(ch.flatId, pay.payment_hash);
+      const done = await waitPayment("residents", pay.payment_hash);
       if (done.status !== "Success") throw new Error(`tick payment failed ${ch.flatId} ${pay.payment_hash}`);
       s.ticks.push({ minute: ch.minute, flat: ch.flatId, amountKobo: ch.amount,
         amountCkb: amountShannons / CKB, paymentHash: pay.payment_hash, status: done.status,
@@ -264,7 +264,7 @@ export function createApp() {
           catch { nodes[n] = { up: false }; }
         }
         const allUp = Object.values(nodes).every(n => n.up);
-        return send(res, allUp ? 200 : 503, { ok: allUp, nodes,
+        return send(res, allUp ? 200 : 503, { ok: allUp, architecture: "two-node: hub + residents (3 flat accounts)", nodes,
           channels: allUp ? await channelBalances() : null, session: publicState() });
       }
       if (req.method === "GET" && url.pathname === "/api/state")

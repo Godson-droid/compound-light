@@ -1,9 +1,20 @@
 # Compound Light public deploy (free, no card)
 
-Bundle proven 15 Dec 2026: clean-directory bootstrap created 4 fresh fnn
-nodes, claimed faucet, opened 3 channels (1900 CKB local each flat), and a
-full judge session passed (holds Received, 10 real keysend ticks, toggle
-C on / B off, grid return cancelled all holds, hub +9.35 CKB).
+Slim two-node bundle proven 15 Dec 2026: clean-directory bootstrap created
+2 fresh fnn nodes (hub plus residents carrying three flat accounts),
+claimed faucet for both, opened one 2000 CKB channel (1900 CKB local on
+residents), and a full judge session passed (3 distinct holds Received,
+10 real keysend ticks, toggle C on / B off with B uncharged while off,
+grid return cancelled all holds, hub gain = residents loss = ticks
+9.35 CKB). Peak memory during that fresh session: 103.9 MiB PSS total
+(hub, residents, Node server), well inside Render free 512 MB. Slimming:
+network graph sync and node announce off, no bootnodes, gossip maintenance
+hourly, watchtower check hourly (built-in watchtower cannot be disabled
+without a standalone watchtower, fnn refuses to start), Node heap capped
+32 MB, malloc arenas and tokio workers capped, multi-stage image without
+fnn-cli or curl in the runtime layer. Earlier four-node bundle also proved
+3 channels from separate flat nodes; that remains the evidence-night
+topology, the live page uses two nodes for hostability.
 
 ## Option A: Hugging Face Docker Space (recommended)
 Free CPU basic, no card, 16 GB RAM, sleeps after long inactivity and wakes
@@ -25,8 +36,11 @@ on visit (bootstrap reruns, about 5 to 10 minutes to channels ready).
    Verify: /api/health ok true, then run a session on the page.
 
 ## Option B: Render free web service
-No card for free tier. 512 MB RAM (tight for 4 fnn nodes), spins down
-after 15 min idle, cold start plus bootstrap on wake.
+No card for free tier. 512 MB RAM: two-node stack peaked at 103.9 MiB PSS
+in the fresh bootstrap test, so memory fits with wide margin. Spins down
+after 15 min idle, cold start plus bootstrap (faucet plus one channel,
+about 5 to 10 minutes) on wake; page and /api/health answer immediately,
+sessions work once the channel is ChannelReady.
 New Web Service, Docker runtime, root directory with deploy/Dockerfile
 copied to ./Dockerfile. Render sets PORT; entrypoint honours it.
 

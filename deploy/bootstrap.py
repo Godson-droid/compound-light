@@ -6,8 +6,12 @@ channels: wait RPC, peer flats to hub, open 2000 CKB channels, wait ready
 import json, os, re, subprocess, sys, time, urllib.request
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 os.chdir(ROOT)
-NODES = {"hub": (8227, 8228), "flat-a": (8237, 8238),
-         "flat-b": (8247, 8248), "flat-c": (8257, 8258)}
+# Slim two-node live architecture (512 MB hosts): hub + one residents
+# node carrying three flat accounts, each with its own hold and ticks.
+NODES = {"hub": (int(os.environ.get("HUB_RPC_PORT", 8227)),
+                 int(os.environ.get("HUB_P2P_PORT", 8228))),
+         "residents": (int(os.environ.get("RESIDENTS_RPC_PORT", 8237)),
+                       int(os.environ.get("RESIDENTS_P2P_PORT", 8238)))}
 CKB_RPC = os.environ.get("CKB_RPC_URL", "https://testnet.ckbapp.dev/")
 sys.path.insert(0, "scripts")
 
@@ -22,6 +26,15 @@ def setup():
                          f'listening_addr: "/ip4/127.0.0.1/tcp/{p2p}"')
         s = re.sub(r'bootnode_addrs:\n(?:.*\n)*?  announce_listening_addr: true',
                    'bootnode_addrs: []\n  announce_listening_addr: false', s, count=1)
+        s = s.replace('announce_listening_addr: false',
+            'announce_listening_addr: false\n'
+            '  sync_network_graph: false\n'
+            '  auto_announce_node: false\n'
+            '  min_outbound_peers: 0\n'
+            '  max_inbound_peers: 2\n'
+            '  gossip_network_maintenance_interval_ms: 3600000\n'
+            '  gossip_store_maintenance_interval_ms: 3600000\n'
+            '  watchtower_check_interval_seconds: 3600')
         s = s.replace('listening_addr: "127.0.0.1:8227"', f'listening_addr: "127.0.0.1:{rpc}"')
         s = s.replace('rpc_url: "https://testnet.ckbapp.dev/"', f'rpc_url: "{CKB_RPC}"')
         open(f"nodes/{name}/config.yml", "w").write(s)
@@ -50,7 +63,7 @@ def channels():
     for n in NODES: wait_node(n, tries=90)
     hub = rpc("hub", "node_info")
     deadline = time.time() + 20 * 60
-    for flat in ["flat-a", "flat-b", "flat-c"]:
+    for flat in ["residents"]:
         last_open = 0
         while time.time() < deadline:
             chans = rpc(flat, "list_channels", [{}])["channels"]
@@ -62,7 +75,7 @@ def channels():
                 last_open = time.time()
                 try:
                     rpc(flat, "connect_peer", [{"pubkey": hub["pubkey"],
-                        "address": "/ip4/127.0.0.1/tcp/8228"}])
+                        "address": f"/ip4/127.0.0.1/tcp/{NODES['hub'][1]}"}])
                 except Exception: pass
                 time.sleep(5)  # peer Init handshake before open_channel
                 try:

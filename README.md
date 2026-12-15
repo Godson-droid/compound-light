@@ -38,8 +38,16 @@ hour diesel at ₦1,400 per litre for a compound generator).
 
 ## Live judge path, real payments from your clicks
 
-`bash run/start-all.sh` brings up the CKB relay, four fnn nodes with
-pre-funded channels, and the API server on http://127.0.0.1:8787.
+`bash run/start-all.sh` brings up the CKB relay, the slim two-node live
+stack (compound hub plus one residents node carrying three flat accounts,
+each with its own cap hold and tick accounting on one pre-funded channel),
+and the API server on http://127.0.0.1:8787. Two nodes fit free 512 MB
+hosts: fresh cold-start bootstrap plus a full judge session peaked at
+103.9 MiB PSS measured 15 Dec 2026 (hub, residents and server; gossip and
+network graph sync off, Node heap capped at 32 MB). The evidence night
+above used separate flat nodes and three channels; the live page trades
+per-flat node custody for hostability, and production residents would
+hold their own wallet or LSP account per flat.
 Open the page and press Start generator: the server locks real capped
 hold invoices for three flats (20, 12 and 15 testnet CKB), a signed
 meter oracle gates every minute, ticks settle as real keysend payments
@@ -62,13 +70,14 @@ tunnel command in `run/tunnel.sh` on any host with normal egress.
 | Attacks: manager custody, wrong preimage, double settle, replay | Real, refused |
 | Generator meter and load sensing | Simulated, labelled. Signed meter readings are the prototype oracle |
 | Naira pricing | Demo scale. Production needs a stable asset and local on ramp |
-| Web page | Browser simulation of the same engine, hosted judge path |
+| Web page | Live judge path: real holds, ticks and release on the two-node stack |
 
 ## Run it
 
 ```bash
-node --test tests/engine.test.mjs   # 9 engine tests
-node scripts/verify.mjs             # 19 evidence checks, one command
+npm test                            # engine, meter oracle and server tests
+node scripts/verify.mjs             # evidence checks, one command
+python3 scripts/measure-memory.py   # live stack PSS against 512 MB
 # web demo: open web/index.html, or serve the folder
 python3 -m http.server -d web 8080
 ```

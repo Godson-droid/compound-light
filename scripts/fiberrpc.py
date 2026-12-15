@@ -2,7 +2,9 @@
 """Fiber JSON-RPC helper for Compound Light nodes."""
 import json, os, time, urllib.request
 
-NODES = {"hub": 8227, "flat-a": 8237, "flat-b": 8247, "flat-c": 8257}
+NODES = {"hub": int(os.environ.get("HUB_RPC_PORT", 8227)),
+         "residents": int(os.environ.get("RESIDENTS_RPC_PORT", 8237)),
+         "flat-a": 8237, "flat-b": 8247, "flat-c": 8257}
 os.environ.setdefault("no_proxy", "127.0.0.1,localhost")
 
 def rpc(node, method, params=None, timeout=30):

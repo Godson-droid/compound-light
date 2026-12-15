@@ -117,7 +117,8 @@ footer{color:var(--muted);font-size:13px;margin-top:50px;border-top:1px solid va
       <button class="btn-ghost" id="resetBtn">Reset night</button>
     </div>
     <p class="note" id="liveNote">LIVE on Fiber testnet: pressing Start locks real capped hold
-    invoices on pre-funded fnn nodes, every minute tick is a real keysend payment with a signed
+    invoices on a slim two node stack (compound hub plus one residents node
+    carrying three flat accounts, each with its own hold), every minute tick is a real keysend payment with a signed
     meter reading, and Grid returns cancels the holds so unused caps go back. Disposable testnet
     funds, 1 CKB shown as ₦100, one judge session at a time, 12 minutes max.</p>
     <div class="kpis">
@@ -236,7 +237,7 @@ flat the same. Compound Light charges only minutes used, weighted by load band.<
 <h2>Real versus simulated</h2>
 <table>
   <tr><th>Part</th><th>Status</th></tr>
-  <tr><td>Fiber channels flat to hub on CKB testnet (Pudge)</td><td>Real, 3 channels, faucet funded</td></tr>
+  <tr><td>Fiber channel residents to hub on CKB testnet (Pudge)</td><td>Real, live page: one channel, three flat accounts with separate holds. Evidence night: 3 channels from separate flat nodes</td></tr>
   <tr><td>Cap hold invoice: pay, held, settle with meter preimage</td><td>Real, evidence pack</td></tr>
   <tr><td>Grid return release: cancel hold, funds return to flat</td><td>Real, evidence pack</td></tr>
   <tr><td>Minute ticks as keysend payments</td><td>Real, 100+ ticks across 3 flats</td></tr>

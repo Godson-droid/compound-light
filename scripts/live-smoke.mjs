@@ -11,8 +11,12 @@ async function api(path, body) {
 }
 const health = await api("/api/health");
 console.log("health ok", health.ok, Object.keys(health.nodes).join(","));
+if (Object.keys(health.nodes).sort().join(",") !== "hub,residents")
+  throw new Error("expected slim two node stack hub,residents");
 const { token, state: s0 } = await api("/api/session", {});
 console.log("holds", Object.entries(s0.holds).map(([k,v]) => `${k}:${v.status}:${v.paymentHash.slice(0,14)}`).join(" "));
+if (new Set(Object.values(s0.holds).map(v => v.paymentHash)).size !== 3)
+  throw new Error("three flats must hold three distinct hold invoices");
 for (const v of Object.values(s0.holds))
   if (v.status !== "Received" || !/^0x[0-9a-f]{64}$/.test(v.paymentHash)) throw new Error("bad hold");
 await api("/api/start", { token });
@@ -43,4 +47,12 @@ console.log("hub local before/after",
   st.balancesAfter.hub.reduce((a,c)=>a+c.local_ckb,0).toFixed(4));
 if (st.phase !== "done") throw new Error("not done");
 if (!Object.values(st.holds).every(h => h.status === "Cancelled")) throw new Error("holds not cancelled");
+const hubGain = st.balancesAfter.hub.reduce((a,c)=>a+c.local_ckb,0)
+  - st.balancesBefore.hub.reduce((a,c)=>a+c.local_ckb,0);
+const tickCkb = st.ticks.reduce((a,t)=>a+t.amountCkb,0);
+const resLoss = st.balancesBefore.residents.reduce((a,c)=>a+c.local_ckb,0)
+  - st.balancesAfter.residents.reduce((a,c)=>a+c.local_ckb,0);
+console.log("reconcile hub gain", hubGain.toFixed(4), "residents loss", resLoss.toFixed(4), "ticks", tickCkb.toFixed(4));
+if (Math.abs(hubGain - tickCkb) > 1e-6 || Math.abs(resLoss - tickCkb) > 1e-6)
+  throw new Error("two node balances do not reconcile with ticks");
 console.log("LIVE SMOKE PASS");
