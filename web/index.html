@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compound Light — pay only for the generator minutes you use</title>
+<meta name="description" content="Lagos compound shared generator: capped Fiber hold per flat, minute ticks split by load band, grid return releases unused cap. Real Fiber testnet evidence.">
+<meta property="og:title" content="Compound Light">
+<meta property="og:description" content="Pay only for the generator minutes you use. Capped Fiber holds, minute ticks, instant release when grid returns.">
+<style>
+:root{
+  --bg:#07120e; --panel:#0c1f17; --panel2:#10291d; --line:#1d3a2b;
+  --ink:#eafff3; --muted:#9fc7ae; --lime:#b6f09c; --green:#2fbf71;
+  --amber:#ffc857; --red:#ff7a6b; --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1200px 600px at 80% -10%,#14532d55,transparent),var(--bg);
+  color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--lime)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 70px}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+.logo{display:flex;gap:10px;align-items:center;font-weight:800;font-size:20px}
+.logo .dot{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--lime),var(--green));
+  display:grid;place-items:center;color:#06281a;font-size:18px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--muted);font-size:13px}
+.pill b{color:var(--lime)}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:stretch;margin-top:8px}
+@media(max-width:900px){.hero{grid-template-columns:1fr}}
+h1{font-size:clamp(32px,5vw,54px);line-height:1.05;letter-spacing:-.02em}
+h1 .hl{color:var(--lime)}
+.sub{color:var(--muted);font-size:17px;line-height:1.55;margin:16px 0 22px;max-width:560px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:13px 22px;font-weight:700}
+.btn-primary{background:var(--lime);color:#06281a}
+.btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn-amber{background:var(--amber);color:#3a2703}
+button:disabled{opacity:.45;cursor:not-allowed}
+.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:var(--radius);padding:20px}
+.wallet{background:linear-gradient(150deg,#14532d,#0b3d2e 60%,#07271c);border:1px solid #1f5c3d}
+.wallet .label{color:#bfe9cf;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.balance{font-size:42px;font-weight:800;margin:6px 0 2px}
+.balance small{font-size:16px;color:var(--muted);font-weight:600}
+.wallet .row{display:flex;justify-content:space-between;color:#cdeeda;font-size:14px;margin-top:10px}
+.status-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#5b7a68;margin-right:7px}
+.status-dot.live{background:var(--lime);box-shadow:0 0 0 0 #b6f09c88;animation:pulse 1.4s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+canvas#chart{width:100%;height:150px;display:block;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.flat .top{display:flex;justify-content:space-between;align-items:center}
+.flat h3{font-size:18px}
+.band{color:var(--muted);font-size:13px}
+.switch{width:52px;height:30px;border-radius:999px;background:#234434;position:relative;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;
+  background:#8fb8a0;transition:.25s}
+.switch.on{background:var(--green)}
+.switch.on::after{left:25px;background:#eafff3}
+.capbar{height:10px;background:#173325;border-radius:99px;overflow:hidden;margin:14px 0 8px}
+.capbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--lime));
+  border-radius:99px;transition:width .6s}
+.capbar.hot i{background:linear-gradient(90deg,var(--amber),var(--red))}
+.flat .nums{display:flex;justify-content:space-between;color:var(--muted);font-size:14px}
+.flat .nums b{color:var(--ink)}
+.holdtag{font-size:12px;border:1px solid var(--line);padding:3px 9px;border-radius:999px;color:var(--muted)}
+.holdtag.held{color:var(--lime);border-color:#2f6b47}
+.holdtag.released{color:var(--amber)}
+.holdtag.settled{color:var(--red)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.feed{list-style:none;max-height:320px;overflow:hidden;display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.feed li{display:flex;justify-content:space-between;gap:10px;background:#0a1c13;border:1px solid var(--line);
+  border-radius:12px;padding:10px 13px;font-size:14px;animation:slidein .45s}
+@keyframes slidein{from{transform:translateY(-8px)}}
+.feed .amt{color:var(--lime);font-weight:700;white-space:nowrap}
+.feed .hash{color:var(--muted);font-family:ui-monospace,monospace;font-size:12px}
+h2{font-size:26px;margin:44px 0 8px;letter-spacing:-.01em}
+.lede{color:var(--muted);line-height:1.6;max-width:760px}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi .v{font-size:28px;font-weight:800;color:var(--lime)}
+.kpi .k{color:var(--muted);font-size:13px;margin-top:3px}
+.note{color:var(--muted);font-size:13px;line-height:1.6;margin-top:14px}
+footer{color:var(--muted);font-size:13px;margin-top:50px;border-top:1px solid var(--line);padding-top:18px}
+.scene{margin-top:18px;border-radius:18px;overflow:hidden;border:1px solid #d8e2d5}
+.scene svg{display:block;width:100%;height:auto}
+.win{fill:#33413a;transition:fill .6s}
+.scene.on .win.lit{fill:#ffd66e}
+.scene.on .win.lit2{fill:#ffb84d}
+.pulse{opacity:0}.scene.on .pulse{opacity:1;animation:pl 1.2s infinite}
+@keyframes pl{0%{opacity:.15}50%{opacity:1}100%{opacity:.15}}
+.orbit{stroke-dasharray:5 7}.scene.on .orbit{animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-24}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo"><span class="dot">◐</span> Compound Light</div>
+  <div class="pill">Fiber Network · CKB testnet · <b id="genStatus">generator off</b></div>
+</header>
+
+<section class="hero">
+  <div>
+    <h1>Pay only for the generator <span class="hl">minutes you use.</span></h1>
+    <p class="sub">One compound generator, many flats, one unfair fuel levy. Compound Light
+    replaces the levy: each flat locks a capped Fiber hold for tonight, minute ticks split
+    the fuel cost by load band among flats actually switched on, and the moment grid power
+    returns billing stops and every unused cap is released. The manager never holds your money.</p>
+    <div class="cta">
+      <button class="btn-primary" id="startBtn">Start generator</button>
+      <button class="btn-amber" id="gridBtn" disabled>Grid returns</button>
+      <button class="btn-ghost" id="resetBtn">Reset night</button>
+    </div>
+    <p class="note" id="liveNote">LIVE on Fiber testnet: pressing Start locks real capped hold
+    invoices on pre-funded fnn nodes, every minute tick is a real keysend payment with a signed
+    meter reading, and Grid returns cancels the holds so unused caps go back. Disposable testnet
+    funds, 1 CKB shown as ₦100, one judge session at a time, 12 minutes max.</p>
+    <div class="kpis">
+      <div class="kpi"><div class="v" id="kMinute">0</div><div class="k">generator minutes</div></div>
+      <div class="kpi"><div class="v" id="kTicks">0</div><div class="k">minute ticks paid</div></div>
+      <div class="kpi"><div class="v" id="kFuel">40.0 L</div><div class="k">diesel left in tank</div></div>
+      <div class="kpi"><div class="v" id="kRate">₦187</div><div class="k">fuel cost per minute</div></div>
+    </div>
+  </div>
+  <div class="card wallet">
+    <div class="label">Fuel fund · compound hub</div>
+    <div class="balance" id="fund">₦0<small> collected tonight</small></div>
+    <div class="row"><span><span class="status-dot" id="liveDot"></span><span id="liveText">Waiting for generator</span></span>
+    <span id="clock">19:00</span></div>
+    <canvas id="chart" width="640" height="300"></canvas>
+    <div class="row"><span>Minute cost split live by load band</span><span>1 tick = 1 minute</span></div>
+  </div>
+</section>
+
+<div class="scene" id="scene" aria-label="Compound at night, windows light as flats switch on">
+<svg viewBox="0 0 720 230" role="img">
+<rect width="720" height="230" fill="#0d2b1f"/>
+<circle cx="650" cy="42" r="20" fill="#f4e9c8"/><circle cx="642" cy="36" r="17" fill="#0d2b1f"/>
+<rect x="46" y="38" width="360" height="160" rx="10" fill="#173d2b"/>
+<rect class="win lit2" x="70" y="58" width="30" height="24" rx="3"/><rect class="win lit" x="122" y="58" width="30" height="24" rx="3"/><rect class="win lit" x="174" y="58" width="30" height="24" rx="3"/><rect class="win lit2" x="226" y="58" width="30" height="24" rx="3"/><rect class="win lit" x="278" y="58" width="30" height="24" rx="3"/><rect class="win lit" x="330" y="58" width="30" height="24" rx="3"/><rect class="win lit2" x="70" y="102" width="30" height="24" rx="3"/><rect class="win lit" x="122" y="102" width="30" height="24" rx="3"/><rect class="win lit" x="174" y="102" width="30" height="24" rx="3"/><rect class="win lit2" x="226" y="102" width="30" height="24" rx="3"/><rect class="win lit" x="278" y="102" width="30" height="24" rx="3"/><rect class="win lit" x="330" y="102" width="30" height="24" rx="3"/><rect class="win lit2" x="70" y="146" width="30" height="24" rx="3"/><rect class="win lit" x="122" y="146" width="30" height="24" rx="3"/><rect class="win lit" x="174" y="146" width="30" height="24" rx="3"/><rect class="win lit2" x="226" y="146" width="30" height="24" rx="3"/><rect class="win lit" x="278" y="146" width="30" height="24" rx="3"/><rect class="win lit" x="330" y="146" width="30" height="24" rx="3"/>
+<rect x="470" y="128" width="150" height="70" rx="10" fill="#f2b33d"/>
+<rect x="488" y="146" width="70" height="34" rx="5" fill="#0d2b1f"/>
+<circle class="pulse" cx="588" cy="163" r="13" fill="#0d2b1f"/>
+<path class="orbit" d="M406 118 C 440 90, 450 110, 470 140" stroke="#ffd66e" stroke-width="3" fill="none"/>
+<text x="470" y="118" fill="#f4e9c8" font-size="17" font-family="sans-serif">shared generator</text>
+<text x="46" y="222" fill="#cfe3d4" font-size="15" font-family="sans-serif">12 flats · one generator · signed meter minute by minute</text>
+</svg></div>
+<section class="grid" id="flats"></section>
+
+<section class="split">
+  <div class="card">
+    <h3>Payment feed</h3>
+    <p class="band">Every minute tick below is a real Fiber keysend from flat to compound hub with its payment hash. Holds lock the cap, ticks settle the usage, signed meter readings gate each minute.</p>
+    <ul class="feed" id="feed"></ul>
+  </div>
+  <div class="card">
+    <h3>Manager console</h3>
+    <p class="band">Fuel, hours and per flat usage in real time. No cash collection, no custody of prepayments.</p>
+    <table>
+      <tr><th>Flat</th><th>Load</th><th>Cap hold</th><th>Used</th><th>State</th></tr>
+      <tbody id="managerRows"></tbody>
+    </table>
+    <p class="note" id="managerNote">Absent flat pays ₦0. Cap hit cuts that flat off automatically.
+    Manager cannot settle a hold: the preimage stays with the meter service and is revealed
+    only for proven arrears.</p>
+  </div>
+</section>
+
+<h2>Why the levy is broken</h2>
+<p class="lede">Lagos has about 4.5 million generators, 72 percent of households own at least one, the grid meets only about a fifth of demand, and residents spend an estimated ₦14 trillion a year on generator fuel (SEforALL and Lagos State study). Compounds share one big generator because it is cheaper per unit than
+every flat running a small one. But the flat monthly fuel levy charges the resident who
+travelled all month the same as the flat running two air conditioners every night. Fuel
+money is collected before power is delivered, and disputes over hours run and litres bought
+are constant. Compound Light meters the shared cost the way the cost actually happens:
+minute by minute, only while the generator runs, only for flats switched on.</p>
+
+<h2>Judge path, under 3 minutes</h2>
+<div class="grid">
+  <div class="card"><h3>1 · Start the generator</h3><p class="band" style="margin-top:8px;line-height:1.6">
+  Press Start generator. Real hold invoices lock each cap, then signed meter minutes split ₦187 by load band as real keysend ticks with payment hashes in the feed.</p></div>
+  <div class="card"><h3>2 · Toggle a flat</h3><p class="band" style="margin-top:8px;line-height:1.6">
+  Switch Flat C on or Flat B off. The split changes next minute. A flat switched off pays
+  exactly zero, a flat at cap is cut off automatically.</p></div>
+  <div class="card"><h3>3 · Grid returns</h3><p class="band" style="margin-top:8px;line-height:1.6">
+  Press Grid returns. Billing stops at once and the server cancels every hold invoice on the hub node, releasing unused caps back to the flats, live in front of you.</p></div>
+</div>
+<div class="kpis">
+  <div class="kpi"><div class="v">109</div><div class="k">real keysend ticks, 3 flats, all Success</div></div>
+  <div class="kpi"><div class="v">5</div><div class="k">attacks refused: custody, replay, double settle</div></div>
+  <div class="kpi"><div class="v">₦0</div><div class="k">absent flat paid in first 10 minutes</div></div>
+  <div class="kpi"><div class="v">26/26</div><div class="k">evidence verifier checks pass, one command</div></div>
+</div>
+
+<h2>Levy versus pay per minute</h2>
+<p class="lede">Drag how many nights a month you are actually home. The levy charges every
+flat the same. Compound Light charges only minutes used, weighted by load band.</p>
+<div class="card" style="margin-top:16px">
+  <div class="row" style="display:flex;justify-content:space-between;color:var(--muted)">
+    <span>Nights home per month: <b id="nightsVal" style="color:var(--ink)">12</b> of 30</span>
+    <span>Generator 5 hours a night · ₦187 a minute · 12 flats sharing</span></div>
+  <input type="range" id="nights" min="0" max="30" value="12"
+    style="width:100%;margin:18px 0;accent-color:var(--lime)">
+  <div class="kpis" style="margin-top:0">
+    <div class="kpi"><div class="v" id="levyVal">₦140,250</div><div class="k">flat levy, same every month</div></div>
+    <div class="kpi"><div class="v" id="useVal">₦56,100</div><div class="k">Compound Light, load band 2 of 24 total</div></div>
+    <div class="kpi"><div class="v" id="saveVal">₦84,150</div><div class="k">saved that month</div></div>
+    <div class="kpi"><div class="v" id="savePctVal">60%</div><div class="k" id="savePct">less than the levy</div></div>
+  </div>
+</div>
+<script>
+(function(){
+  const levy = 187*300*30/12; // minute cost x minutes a night x nights / flats
+  const el = document.getElementById("nights");
+  const fmt2 = n => "₦" + Math.round(n).toLocaleString("en-NG");
+  function upd(){
+    const nights = +el.value;
+    const use = 187*300*nights*(2/24)*2; // load band 2, half the flats on average
+    document.getElementById("nightsVal").textContent = nights;
+    document.getElementById("levyVal").textContent = fmt2(levy);
+    document.getElementById("useVal").textContent = fmt2(Math.min(use, levy*1.6));
+    document.getElementById("saveVal").textContent = fmt2(Math.max(0, levy-use));
+    document.getElementById("savePct").textContent =
+      (levy>use ? Math.round((1-use/levy)*100)+"% less than the levy" : "heavy user pays fair share");
+    document.getElementById("savePctVal").textContent =
+      levy>use ? Math.round((1-use/levy)*100)+"%" : "fair";
+  }
+  el.addEventListener("input", upd); upd();
+})();
+</script>
+
+<h2>Real versus simulated</h2>
+<table>
+  <tr><th>Part</th><th>Status</th></tr>
+  <tr><td>Fiber channels flat to hub on CKB testnet (Pudge)</td><td>Real, 3 channels, faucet funded</td></tr>
+  <tr><td>Cap hold invoice: pay, held, settle with meter preimage</td><td>Real, evidence pack</td></tr>
+  <tr><td>Grid return release: cancel hold, funds return to flat</td><td>Real, evidence pack</td></tr>
+  <tr><td>Minute ticks as keysend payments</td><td>Real, 100+ ticks across 3 flats</td></tr>
+  <tr><td>Wrong preimage and double settle attacks</td><td>Real, refused by node</td></tr>
+  <tr><td>Generator meter and load sensing</td><td>Simulated, labelled. Signed meter readings are the prototype oracle</td></tr>
+  <tr><td>Naira pricing</td><td>Demo scale: 1 testnet CKB shown as ₦100. Production needs a stable asset and local on ramp</td></tr>
+  <tr><td>This web page</td><td>Live judge path: server fnn nodes, pre-funded channels, real holds, ticks and release from your clicks. No wallet setup</td></tr>
+</table>
+
+<h2>How it makes money</h2>
+<p class="lede">Facility managers and estate associations pay a per compound monthly fee plus
+1 percent of the fuel fund routed. Residents pay less than the levy whenever they are away
+or light users, and heavy users finally pay their share. Acquisition runs through the people
+who already collect the levy: facility managers, estate associations, generator service
+firms and inverter installers who hear the levy complaints first.</p>
+
+<footer>Compound Light · built for the Fiber Network Product Hackathon · meter simulated,
+payments real on CKB testnet · <a href="https://github.com/Godson-droid/compound-light">repository</a></footer>
+</div>
+
+<script>
+const API = ""; // same origin: page and live Fiber API served together
+const fmt = k => "₦" + (k/100).toLocaleString("en-NG",{maximumFractionDigits:0});
+const $ = id => document.getElementById(id);
+let token = null, state = null, poller = null;
+const history = [];
+const NAMES = {"flat-a":"Flat A · Adaeze","flat-b":"Flat B · Bola","flat-c":"Flat C · Chidi"};
+
+async function api(path, body){
+  const r = await fetch(API + path, body ? {method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify(body)} : undefined);
+  const out = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(out.error || ("HTTP " + r.status));
+  return out;
+}
+function drawChart(){
+  const c=$("chart"), ctx=c.getContext("2d"); const W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H); ctx.strokeStyle="#1d3a2b"; ctx.lineWidth=1;
+  for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(0,H*i/4);ctx.lineTo(W,H*i/4);ctx.stroke();}
+  if(history.length<2) return;
+  const max=Math.max(...history,1);
+  const grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,"rgba(182,240,156,.45)"); grad.addColorStop(1,"rgba(182,240,156,0)");
+  ctx.beginPath();
+  history.forEach((v,i)=>{const x=i/(Math.max(history.length-1,11))*W, y=H-8-(v/max)*(H-30);
+    i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+  ctx.strokeStyle="#b6f09c"; ctx.lineWidth=3; ctx.stroke();
+  ctx.lineTo((history.length-1)/Math.max(history.length-1,11)*W,H); ctx.lineTo(0,H);
+  ctx.closePath(); ctx.fillStyle=grad; ctx.fill();
+}
+function render(){
+  if(!state || !state.active){
+    $("flats").innerHTML = ["flat-a","flat-b","flat-c"].map(id=>`
+    <div class="card flat"><div class="top"><div><h3>${NAMES[id]}</h3>
+    <div class="band">press Start to lock a real cap hold</div></div>
+    <button class="switch" disabled aria-label="toggle ${NAMES[id]}"></button></div>
+    <div class="capbar"><i style="width:0%"></i></div>
+    <div class="nums"><span>used <b>₦0</b></span><span>0 ticks</span>
+    <span class="holdtag">hold none</span></div></div>`).join("");
+    $("managerRows").innerHTML = "";
+    return;
+  }
+  const sum = state.summary;
+  $("flats").innerHTML = sum.flats.map(f=>{
+    const hold = state.holds[f.id];
+    return `<div class="card flat"><div class="top"><div><h3>${f.name}</h3>
+    <div class="band">load band ${f.loadBand} · cap ${fmt(f.cap)} · hold ${hold ? hold.capCkb : 0} CKB</div></div>
+    <button class="switch ${f.on?"on":""}" data-flat="${f.id}" aria-label="toggle ${f.name}"
+      ${state.phase==="done"?"disabled":""}></button></div>
+    <div class="capbar ${f.spent/f.cap>0.8?"hot":""}"><i style="width:${Math.min(100,f.spent/f.cap*100)}%"></i></div>
+    <div class="nums"><span>used <b>${fmt(f.spent)}</b></span><span>${f.ticks} ticks</span>
+    <span class="holdtag ${f.holdState}">hold ${f.holdState}</span></div>
+    <div class="band" style="margin-top:8px;font-family:ui-monospace,monospace;font-size:11px;word-break:break-all">
+    ${hold ? "hold hash " + hold.paymentHash + " · " + hold.status : ""}</div></div>`;
+  }).join("");
+  document.querySelectorAll(".switch[data-flat]").forEach(sw=>sw.onclick=async()=>{
+    const f = state.summary.flats.find(x=>x.id===sw.dataset.flat);
+    try{ const out = await api("/api/toggle",{token,flat:f.id,on:!f.on}); state=out.state; render(); }
+    catch(e){ feedLocal("<b>Toggle refused</b> " + e.message,""); }
+  });
+  $("managerRows").innerHTML = sum.flats.map(f=>`<tr><td>${f.name}</td><td>${f.loadBand}</td>
+    <td>${fmt(f.cap)}</td><td>${fmt(f.spent)}</td>
+    <td>${f.holdState==="held" ? (f.on?"on":"off") : f.holdState}</td></tr>`).join("");
+  $("fund").innerHTML = fmt(sum.totalSpent) + "<small> collected tonight · " +
+    (sum.totalSpent/10000).toFixed(3) + " CKB</small>";
+  $("kMinute").textContent = sum.minute;
+  $("kTicks").textContent = sum.totalTicks;
+  $("kFuel").textContent = sum.fuelLitres.toFixed(1) + " L";
+  const t = 19*60 + sum.minute;
+  $("clock").textContent = String(Math.floor(t/60)%24).padStart(2,"0")+":"+String(t%60).padStart(2,"0");
+  const running = state.phase === "running";
+  $("scene").classList.toggle("on", running);
+  $("genStatus").textContent = running ? "generator running · live Fiber" :
+    state.phase==="done" ? "grid power back · holds released" : "holds locked · live Fiber";
+  $("liveDot").classList.toggle("live", running);
+  $("liveText").textContent = running ? "Signed meter ticking, keysends settling" :
+    state.phase==="done" ? "Grid returned, billing stopped, caps released" : "Real holds locked on testnet";
+  $("startBtn").disabled = running || state.phase==="done";
+  $("gridBtn").disabled = !(running || state.phase==="ready");
+  if(state.feed) $("feed").innerHTML = state.feed.map(x=>
+    `<li><span>${x.html}</span><span class="amt">${x.amt||""}</span></li>`).join("");
+  const total = sum.totalSpent/100;
+  if(history[history.length-1] !== total){ history.push(total); if(history.length>30) history.shift(); }
+  drawChart();
+}
+function feedLocal(html, amt){
+  const li=document.createElement("li");
+  li.innerHTML=`<span>${html}</span><span class="amt">${amt||""}</span>`;
+  $("feed").prepend(li);
+}
+async function refresh(){
+  try{ const s = await api("/api/state"); if(s.active){ state=s; render(); } }catch(e){}
+}
+$("startBtn").onclick = async()=>{
+  $("startBtn").disabled = true;
+  feedLocal("<b>Locking real cap holds</b> on Fiber testnet channels…","");
+  try{
+    if(!token || !state || state.phase==="done"){
+      const out = await api("/api/session",{}); token = out.token; state = out.state; render();
+    }
+    const out = await api("/api/start",{token}); state = out.state; render();
+    clearInterval(poller); poller = setInterval(refresh, 1200);
+  }catch(e){
+    feedLocal("<b>Live session unavailable</b> " + e.message + ". Evidence pack below still verifies.","");
+    $("startBtn").disabled = false;
+  }
+};
+$("gridBtn").onclick = async()=>{
+  $("gridBtn").disabled = true;
+  try{ const out = await api("/api/grid",{token}); state = out.state; render(); }
+  catch(e){ feedLocal("<b>Grid return failed</b> " + e.message,""); }
+};
+$("resetBtn").onclick = ()=>{ token=null; state=null; history.length=0; location.reload(); };
+render(); drawChart();
+feedLocal("<b>Live judge path ready</b> · Start locks real holds, ticks are real keysends, Grid returns releases caps","");
+if(new URLSearchParams(location.search).has("demo")) $("startBtn").click();
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "description": "Pay only for the generator minutes you use. Capped Fiber holds and minute ticks for Lagos compound shared generators.",
+  "license": "MIT",
+  "name": "compound-light",
+  "private": true,
+  "scripts": {
+    "evidence": "node scripts/evidence.mjs",
+    "test": "node --test tests/engine.test.mjs tests/meter-oracle.test.mjs tests/server.test.mjs",
+    "verify": "node scripts/verify.mjs",
+    "serve": "node server/server.mjs",
+    "smoke": "node scripts/live-smoke.mjs"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

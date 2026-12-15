@@ -1,0 +1,98 @@
+{
+  "started": "2026-12-15T11:12:29Z",
+  "balances_before": {
+    "hub": [
+      {
+        "state": "ChannelReady",
+        "local_ckb": 0.0,
+        "remote_ckb": 1900.0,
+        "channel_id": "0x5bfd39d2af38e5e50e60d1a7f7735c9b5b6dc700fa2333aabf234a987fe74cbc"
+      }
+    ],
+    "flat-a": [],
+    "flat-b": [
+      {
+        "state": "ChannelReady",
+        "local_ckb": 1900.0,
+        "remote_ckb": 0.0,
+        "channel_id": "0x5bfd39d2af38e5e50e60d1a7f7735c9b5b6dc700fa2333aabf234a987fe74cbc"
+      }
+    ],
+    "flat-c": []
+  },
+  "hub_pubkey": "0243d641b639d1086beb065f2716824fbd9bf0109ec7a9f9c4cb0f7ce46cf96770",
+  "hold_settle": {
+    "invoice": "fibt50000000001p6gkayt3ahwgfw0pmm6vkxqxqcfn28jttufu67g7y7xvrvaz2mxvx27tlnc0ucjh9crwqmuype6c0r0742zplwq3wvhkkwfw96ukpp0esn5hewl3slesk9wx3yqclnmhn5yn4s7f8uajdst8kjafaw0caj922fye4qfj3hqq888nc485akm8sy9ej0aljpvy6xuu8m3sgq6pkev0hjth84kstsatfmkqyura386j9gngfh64crdkfqgkz550xzjdc3mf3pmf57qt66lrc27wrwcx9mnaupu83d70yc7pquecxspfaa9thp8rw90458c8tn2p8w7zht8h8qusqzed4a5frj2fv60tevht7flkyrk74kmgpyk87z5",
+    "payment_hash": "0x26be0ab0b978f9363355ae7741f3c7ddec89441143f9a1d2ff6a7831ea4124c8",
+    "amount_ckb": 50,
+    "invoice_status_after_pay": "Received",
+    "wrong_preimage_settle": "refused: hub settle_invoice: {'code': -32000, 'message': 'Hash mismatch'}",
+    "payment_status": "Success",
+    "invoice_status_final": "Paid",
+    "double_settle": "refused: hub settle_invoice: {'code': -32000, 'message': 'Invoice is already paid'}"
+  },
+  "hold_cancel": {
+    "invoice": "fibt50000000001pmgja5fj9kwgfw0pmm6vk2m0t5uh50w8yv9r50pxchzz5gj48hwvxg8a6rl923qfdvuy22zt0gqz7pgyhcw8xfxdnseh2nnav30zvl0pf4r8pd2duwyy75dcvz84nygvxwt7vw08s0kh7m2zsxmjemurea2gllt0h4nq5cwnnw423wpc06ratwkdhxs86vrf6hj2gsktrppal7w0md4j5uq6ql4gvyqwhac2pp63h2kpt304uh2ys8geyleksw8rfcxvx2e8lpscmpz0zma3gquunez883mqf20xhdhwyyjvzkcfvthefhlpwchr0vg6ylp5pklr0yzxvxnl0sc0mp9qqdxkd5w7r8cjxvgecl8csz60czdgjtd5j9laqqs39tkj",
+    "payment_hash": "0x8881f1bc9b863361ffcb609ad4cf77fb5c54d22ee619a1bcf5a30411e2db0706",
+    "amount_ckb": 50,
+    "invoice_status_after_pay": "Received",
+    "cancel_result": {
+      "invoice_address": "fibt50000000001pmgja5fj9kwgfw0pmm6vk2m0t5uh50w8yv9r50pxchzz5gj48hwvxg8a6rl923qfdvuy22zt0gqz7pgyhcw8xfxdnseh2nnav30zvl0pf4r8pd2duwyy75dcvz84nygvxwt7vw08s0kh7m2zsxmjemurea2gllt0h4nq5cwnnw423wpc06ratwkdhxs86vrf6hj2gsktrppal7w0md4j5uq6ql4gvyqwhac2pp63h2kpt304uh2ys8geyleksw8rfcxvx2e8lpscmpz0zma3gquunez883mqf20xhdhwyyjvzkcfvthefhlpwchr0vg6ylp5pklr0yzxvxnl0sc0mp9qqdxkd5w7r8cjxvgecl8csz60czdgjtd5j9laqqs39tkj",
+      "invoice": {
+        "currency": "Fibt",
+        "amount": "0x12a05f200",
+        "signature": "1c1c1319020707111b00090a0f06170d170e0404120c021618090c0b171909171f010e1817030f0c081a041f011401161f030f0402060c06131f0f10180f1b010500000d06160d140e1e03071812060c0819181f071810021a0f18020d08120b0d1412051f1d0000",
+        "data": {
+          "timestamp": "0x1a27967702d",
+          "payment_hash": "0x8881f1bc9b863361ffcb609ad4cf77fb5c54d22ee619a1bcf5a30411e2db0706",
+          "attrs": [
+            {
+              "description": "Compound Light cap hold release spike"
+            },
+            {
+              "expiry_time": "0xe10"
+            },
+            {
+              "final_htlc_minimum_expiry_delta": "0x927c00"
+            },
+            {
+              "hash_algorithm": "sha256"
+            },
+            {
+              "payee_public_key": "0243d641b639d1086beb065f2716824fbd9bf0109ec7a9f9c4cb0f7ce46cf96770"
+            }
+          ]
+        }
+      },
+      "status": "Cancelled"
+    },
+    "payment_status": "Failed",
+    "invoice_status_final": "Cancelled"
+  },
+  "keysend_tick": {
+    "payment_hash": "0x487aed244d815c2ebe5e092aaa404f2fc8c523d6f8de1012592908f4da580624",
+    "amount_ckb": 1,
+    "status": "Success",
+    "fee_ckb": 0.0
+  },
+  "balances_after": {
+    "hub": [
+      {
+        "state": "ChannelReady",
+        "local_ckb": 51.0,
+        "remote_ckb": 1849.0,
+        "channel_id": "0x5bfd39d2af38e5e50e60d1a7f7735c9b5b6dc700fa2333aabf234a987fe74cbc"
+      }
+    ],
+    "flat-a": [],
+    "flat-b": [
+      {
+        "state": "ChannelReady",
+        "local_ckb": 1849.0,
+        "remote_ckb": 51.0,
+        "channel_id": "0x5bfd39d2af38e5e50e60d1a7f7735c9b5b6dc700fa2333aabf234a987fe74cbc"
+      }
+    ],
+    "flat-c": []
+  }
+}
