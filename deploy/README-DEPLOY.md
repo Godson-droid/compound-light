@@ -39,10 +39,22 @@ on visit (bootstrap reruns, about 5 to 10 minutes to channels ready).
 No card for free tier. 512 MB RAM: two-node stack peaked at 103.9 MiB PSS
 in the fresh bootstrap test, so memory fits with wide margin. Spins down
 after 15 min idle, cold start plus bootstrap (faucet plus one channel,
-about 5 to 10 minutes) on wake; page and /api/health answer immediately,
-sessions work once the channel is ChannelReady.
-New Web Service, Docker runtime, root directory with deploy/Dockerfile
-copied to ./Dockerfile. Render sets PORT; entrypoint honours it.
+about 5 to 10 minutes) on wake.
+New Web Service, Docker runtime, root directory with the repo-root
+Dockerfile. Render sets PORT; the server binds 0.0.0.0:$PORT
+immediately at container start (before any bootstrap work) so the
+Render port scan passes in seconds. Faucet claims, fnn startup and
+channel opening then run in the background (deploy/bootstrap.py run),
+logging timestamped stage lines to stdout for the Render log stream.
+GET /api/health answers 200 from the first second with
+{ok:true, ready:false, bootstrap:{stage, detail, elapsed_s}} through
+stages starting, setup, faucet, nodes, channel, then ready:true once
+the channel is ChannelReady. POST /api/session returns 503 with the
+bootstrap stage until ready. Every network step has a timeout and
+retries with backoff (FAUCET_ATTEMPTS, FAUCET_TIMEOUT_S,
+NODE_RPC_TIMEOUT_S, CHANNEL_DEADLINE_S env knobs); a dead fnn node is
+restarted by the bootstrap supervisor, and the entrypoint restarts
+bootstrap itself if it ever exits.
 
 ## Not viable free/no-card
 Fly.io and Railway now require a card or paid plan for persistent apps.

@@ -22,6 +22,6 @@ COPY deploy/bootstrap.py deploy/entrypoint.sh ./deploy/
 RUN chmod +x deploy/entrypoint.sh && mkdir -p run evidence nodes \
  && useradd -m app && chown -R app:app /app
 USER app
-ENV PORT=7860 NODE_OPTIONS=--max-old-space-size=32 MALLOC_ARENA_MAX=2 TOKIO_WORKER_THREADS=2
+ENV PORT=7860 HOST=0.0.0.0 NODE_OPTIONS=--max-old-space-size=32 MALLOC_ARENA_MAX=2 TOKIO_WORKER_THREADS=2
 EXPOSE 7860
 CMD ["bash", "deploy/entrypoint.sh"]

@@ -1,0 +1,10 @@
+nodes/
+run/
+ckboost/
+evidence/
+web/shots/
+fnn/
+*.zip
+__pycache__/
+.env
+.git/

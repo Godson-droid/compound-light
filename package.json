@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "evidence": "node scripts/evidence.mjs",
-    "test": "node --test tests/engine.test.mjs tests/meter-oracle.test.mjs tests/server.test.mjs",
+    "test": "node --test tests/engine.test.mjs tests/meter-oracle.test.mjs tests/server.test.mjs tests/bootstrap.test.mjs",
     "verify": "node scripts/verify.mjs",
     "serve": "node server/server.mjs",
     "smoke": "node scripts/live-smoke.mjs"

@@ -372,8 +372,27 @@ $("gridBtn").onclick = async()=>{
 };
 $("resetBtn").onclick = ()=>{ token=null; state=null; history.length=0; location.reload(); };
 render(); drawChart();
-feedLocal("<b>Live judge path ready</b> · Start locks real holds, ticks are real keysends, Grid returns releases caps","");
-if(new URLSearchParams(location.search).has("demo")) $("startBtn").click();
+// The demo host may still be bootstrapping (faucet + channel) behind
+// the page; show that progress honestly and enable Start when ready.
+let healthPoller = null;
+async function checkHealth(){
+  try{
+    const h = await api("/api/health");
+    if(h.ready){
+      clearInterval(healthPoller);
+      $("startBtn").disabled = false;
+      feedLocal("<b>Live judge path ready</b> · Start locks real holds, ticks are real keysends, Grid returns releases caps","");
+      if(new URLSearchParams(location.search).has("demo")) $("startBtn").click();
+    } else {
+      $("startBtn").disabled = true;
+      const b = h.bootstrap || {};
+      feedLocal("<b>Demo warming up</b> · " + (b.stage || "starting") + ": " +
+        (b.detail || "bootstrap in progress") + " · page checks every 10 seconds","");
+    }
+  }catch(e){ /* health unreachable; Start will surface the error */ $("startBtn").disabled = false; clearInterval(healthPoller); }
+}
+checkHealth();
+healthPoller = setInterval(checkHealth, 10000);
 </script>
 </body>
 </html>

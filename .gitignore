@@ -3,3 +3,6 @@ fnn/
 *.tar.gz
 __pycache__/
 .env
+run/
+ckboost/
+*.zip

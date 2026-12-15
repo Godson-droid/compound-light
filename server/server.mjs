@@ -17,6 +17,23 @@ import { makeMeter, signReading, makeVerifier, verifyReading } from "../src/mete
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = Number(process.env.PORT || 8787);
+// Render (and any PaaS) routes only to a port bound on all interfaces.
+// Binding 127.0.0.1 makes the deploy fail its port scan, so default
+// 0.0.0.0; set HOST=127.0.0.1 for a purely local run.
+export const HOST = process.env.HOST || "0.0.0.0";
+// Bootstrap progress written by deploy/bootstrap.py while faucet claims
+// and channel opening run in the background. The HTTP server binds
+// immediately and reports this progress on /api/health instead of
+// blocking the port until the channel is ready.
+let bootstrapStatusPath = process.env.BOOTSTRAP_STATUS_PATH ||
+  join(ROOT, "run", "bootstrap-status.json");
+export function readBootstrapStatus() {
+  try {
+    const s = JSON.parse(readFileSync(bootstrapStatusPath, "utf8"));
+    if (s && typeof s.stage === "string") return s;
+  } catch { /* no bootstrap running (local pre-funded stack) */ }
+  return null;
+}
 export const RPC = { hub: Number(process.env.HUB_RPC_PORT || 8227),
   residents: Number(process.env.RESIDENTS_RPC_PORT || 8237) };
 const P2P = { hub: Number(process.env.HUB_P2P_PORT || 8228) };
@@ -40,11 +57,11 @@ export class RateLimiter {
 const sessionLimiter = new RateLimiter(6, 3600_000);   // 6 sessions / IP / hour
 const postLimiter = new RateLimiter(90, 60_000);       // 90 POSTs / IP / minute
 
-async function rpc(node, method, params = []) {
+async function rpc(node, method, params = [], timeoutMs = 15000) {
   const res = await fetch(`http://127.0.0.1:${RPC[node]}`, {
     method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ id: 1, jsonrpc: "2.0", method, params }),
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   const out = await res.json();
   if (out.error) throw new Error(`${node} ${method}: ${JSON.stringify(out.error)}`);
@@ -249,7 +266,25 @@ function requireToken(body) {
   session.expiresAt = Date.now() + SESSION_TTL_MS;
 }
 
-export function createApp() {
+// Live readiness probe: nodes up plus a ChannelReady channel. This is
+// ground truth; the bootstrap status file is advisory progress and can
+// be stale (e.g. a bootstrap restart overwrote it after ready).
+async function probeReady() {
+  const nodes = {};
+  for (const n of Object.keys(RPC)) {
+    try { const i = await rpc(n, "node_info", [], 3000); nodes[n] = { up: true, pubkey: i.pubkey }; }
+    catch { nodes[n] = { up: false }; }
+  }
+  const allUp = Object.values(nodes).every(n => n.up);
+  let channels = null;
+  if (allUp) { try { channels = await channelBalances(); } catch { channels = null; } }
+  const ready = allUp && !!channels &&
+    Object.values(channels).flat().some(c => c.state === "ChannelReady");
+  return { nodes, channels, ready };
+}
+
+export function createApp(opts = {}) {
+  if (opts.bootstrapStatusPath) bootstrapStatusPath = opts.bootstrapStatusPath;
   return createServer(async (req, res) => {
     const url = new URL(req.url, "http://x");
     const ip = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0].trim();
@@ -258,14 +293,19 @@ export function createApp() {
       if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html"))
         return send(res, 200, readFileSync(join(ROOT, "web", "index.html"), "utf8"), "text/html; charset=utf-8");
       if (req.method === "GET" && url.pathname === "/api/health") {
-        const nodes = {};
-        for (const n of Object.keys(RPC)) {
-          try { const i = await rpc(n, "node_info"); nodes[n] = { up: true, pubkey: i.pubkey }; }
-          catch { nodes[n] = { up: false }; }
-        }
-        const allUp = Object.values(nodes).every(n => n.up);
-        return send(res, allUp ? 200 : 503, { ok: allUp, architecture: "two-node: hub + residents (3 flat accounts)", nodes,
-          channels: allUp ? await channelBalances() : null, session: publicState() });
+        // Liveness is 200 as soon as HTTP binds so the host port scan
+        // and health check pass during bootstrap; readiness (nodes up
+        // plus a ChannelReady channel) is reported separately with
+        // the bootstrap stage so judges see progress, not a dead page.
+        const bootstrap = readBootstrapStatus();
+        const { nodes, channels, ready } = await probeReady();
+        return send(res, 200, { ok: true, ready,
+          architecture: "two-node: hub + residents (3 flat accounts)",
+          bootstrap: ready
+            ? { ...(bootstrap || {}), stage: "ready", detail: "channel ready, live sessions open" }
+            : bootstrap || { stage: "unknown",
+                detail: "no bootstrap status file; nodes not ready yet" },
+          nodes, channels, session: publicState() });
       }
       if (req.method === "GET" && url.pathname === "/api/state")
         return send(res, 200, publicState());
@@ -273,6 +313,11 @@ export function createApp() {
       if (!postLimiter.allow(ip)) return send(res, 429, { error: "rate limited, slow down" });
       const body = await readBody(req);
       if (url.pathname === "/api/session") {
+        const bootstrap = readBootstrapStatus();
+        if (bootstrap && bootstrap.stage !== "ready" && !(await probeReady()).ready)
+          return send(res, 503, { error: `demo still warming up (${bootstrap.stage}: ` +
+            `${bootstrap.detail || "bootstrap in progress"}), retry in a minute`,
+            bootstrap });
         if (!sessionLimiter.allow(ip)) return send(res, 429, { error: "session rate limit for this address" });
         let s;
         try { s = await createSession(); }
@@ -310,6 +355,9 @@ export function createApp() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  createApp().listen(PORT, "127.0.0.1", () =>
-    console.log(`compound-light live server http://127.0.0.1:${PORT}`));
+  // Bind first, before any bootstrap work: the host must see the port
+  // open within seconds while faucet and channel setup run behind it.
+  createApp().listen(PORT, HOST, () =>
+    console.log(`[server] compound-light listening on http://${HOST}:${PORT} ` +
+      `(bootstrap progress at /api/health)`));
 }

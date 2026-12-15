@@ -42,6 +42,6 @@ test("slim two node architecture keeps three flat accounts", () => {
   assert.ok(boot.includes('"residents"') && !boot.includes('"flat-b":'));
   assert.ok(boot.includes("sync_network_graph: false"));
   const entry = readFileSync(new URL("../deploy/entrypoint.sh", import.meta.url), "utf8");
-  assert.ok(entry.includes("for n in hub residents"));
+  assert.ok(entry.includes("deploy/bootstrap.py run"), "bootstrap orchestrates nodes");
   assert.ok(entry.includes("max-old-space-size=32"));
 });
