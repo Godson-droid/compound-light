@@ -283,17 +283,43 @@ async function probeReady() {
   return { nodes, channels, ready };
 }
 
+// Static pages served by exact route only (no directory traversal
+// surface). A missing file in a slim deploy bundle must answer 404,
+// never leak a 500 ENOENT with a filesystem path to judges.
+export const STATIC_ROUTES = {
+  "/": "index.html", "/index.html": "index.html",
+  "/survey": "survey.html", "/survey.html": "survey.html",
+  "/meter": "meter.html", "/meter.html": "meter.html",
+};
+// Inline favicon: no file dependency, so it cannot ENOENT in any bundle.
+export const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
+  `<rect width="64" height="64" rx="14" fill="#0b3d2e"/>` +
+  `<path d="M36 6 14 38h14l-4 20 24-34H33z" fill="#b6f09c"/></svg>`;
+export function sendStatic(res, webRoot, file) {
+  try {
+    return send(res, 200, readFileSync(join(webRoot, file), "utf8"),
+      "text/html; charset=utf-8");
+  } catch (e) {
+    if (e && (e.code === "ENOENT" || e.code === "ENOTDIR"))
+      return send(res, 404, { error: "not found" });
+    throw e;
+  }
+}
+
 export function createApp(opts = {}) {
   if (opts.bootstrapStatusPath) bootstrapStatusPath = opts.bootstrapStatusPath;
+  const webRoot = opts.webRoot || join(ROOT, "web");
   return createServer(async (req, res) => {
     const url = new URL(req.url, "http://x");
     const ip = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0].trim();
     try {
       if (req.method === "OPTIONS") return send(res, 204, "");
-      if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html"))
-        return send(res, 200, readFileSync(join(ROOT, "web", "index.html"), "utf8"), "text/html; charset=utf-8");
-      if (req.method === "GET" && (url.pathname === "/survey" || url.pathname === "/survey.html"))
-        return send(res, 200, readFileSync(join(ROOT, "web", "survey.html"), "utf8"), "text/html; charset=utf-8");
+      if ((req.method === "GET" || req.method === "HEAD") &&
+          (url.pathname === "/favicon.ico" || url.pathname === "/favicon.svg"))
+        return send(res, 200, req.method === "HEAD" ? "" : FAVICON_SVG,
+          "image/svg+xml");
+      if ((req.method === "GET" || req.method === "HEAD") && STATIC_ROUTES[url.pathname])
+        return sendStatic(res, webRoot, STATIC_ROUTES[url.pathname]);
       if (req.method === "GET" && url.pathname === "/api/health") {
         // Liveness is 200 as soon as HTTP binds so the host port scan
         // and health check pass during bootstrap; readiness (nodes up

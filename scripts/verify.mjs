@@ -86,5 +86,26 @@ if (existsSync(livePath)) {
       new Set(Object.values(last.holds).map(h => h.paymentHash)).size === 3);
   }
 }
+// Stable RUSD tick: faucet claim, channel, ticks, close reconciliation
+const stable = JSON.parse(readFileSync(new URL("../evidence/stable-udt.json", import.meta.url)));
+const rusd = stable.rusd_claim_and_tick;
+check("stable RUSD claim committed 20 RUSD to flat-a",
+  rusd.claim_amount_raw === 2000000000 && rusd.claim_tx_status.status === "committed"
+  && /^0x[0-9a-f]{64}$/.test(rusd.claim_tx_hash));
+check("stable RUSD channel ready 15 RUSD",
+  rusd.channel_funding_amount_raw === 1500000000
+  && rusd.channel_ready_flat.state.state_name === "ChannelReady"
+  && parseInt(rusd.channel_ready_flat.local_balance, 16) === 1500000000
+  && parseInt(rusd.channel_ready_hub[0].remote_balance, 16) === 1500000000);
+check("stable RUSD ticks Success fee 0",
+  rusd.ticks.length === 3 && rusd.ticks.every(t => t.status === "Success"
+    && t.amount_raw === 18700000 && t.fee_raw === "0x0"
+    && /^0x[0-9a-f]{64}$/.test(t.payment_hash)));
+check("stable RUSD close reconciles to claim",
+  rusd.shutdown_tx_status.status === "committed"
+  && rusd.onchain_final.flat_a.rusd_raw + rusd.onchain_final.hub.rusd_raw
+     === rusd.claim_amount_raw
+  && rusd.onchain_final.hub.rusd_raw === 3 * 18700000,
+  `flat-a ${rusd.onchain_final.flat_a.rusd_raw} + hub ${rusd.onchain_final.hub.rusd_raw} raw`);
 console.log(fail === 0 ? "\nALL CHECKS PASS" : `\n${fail} CHECKS FAILED`);
 process.exit(fail ? 1 : 0);

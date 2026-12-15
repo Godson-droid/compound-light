@@ -1,7 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { RateLimiter, RPC, FLAT_IDS } from "../server/server.mjs";
+import { readFileSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+process.env.HUB_RPC_PORT = "18227";
+process.env.RESIDENTS_RPC_PORT = "18337";
+const { RateLimiter, RPC, FLAT_IDS, createApp, STATIC_ROUTES } =
+  await import("../server/server.mjs");
 
 test("rate limiter allows up to limit then refuses", () => {
   const rl = new RateLimiter(3, 60_000);
@@ -44,4 +49,56 @@ test("slim two node architecture keeps three flat accounts", () => {
   const entry = readFileSync(new URL("../deploy/entrypoint.sh", import.meta.url), "utf8");
   assert.ok(entry.includes("deploy/bootstrap.py run"), "bootstrap orchestrates nodes");
   assert.ok(entry.includes("max-old-space-size=32"));
+});
+
+test("static routes serve index, survey, meter and favicon", async () => {
+  const app = createApp();
+  await new Promise(r => app.listen(0, "127.0.0.1", r));
+  const base = `http://127.0.0.1:${app.address().port}`;
+  try {
+    for (const path of Object.keys(STATIC_ROUTES)) {
+      const res = await fetch(base + path);
+      assert.equal(res.status, 200, `${path} serves`);
+      assert.match(res.headers.get("content-type"), /text\/html/);
+      assert.match(await res.text(), /Compound Light/);
+    }
+    for (const path of ["/favicon.ico", "/favicon.svg"]) {
+      const res = await fetch(base + path);
+      assert.equal(res.status, 200, `${path} serves`);
+      assert.match(res.headers.get("content-type"), /image\/svg\+xml/);
+      assert.match(await res.text(), /<svg/);
+    }
+    const missing = await fetch(base + "/no-such-page");
+    assert.equal(missing.status, 404);
+  } finally {
+    await new Promise(r => app.close(r));
+  }
+});
+
+test("missing static file in a slim bundle answers 404, never 500 ENOENT", async () => {
+  const emptyWeb = mkdtempSync(join(tmpdir(), "cl-web-"));
+  const app = createApp({ webRoot: emptyWeb });
+  await new Promise(r => app.listen(0, "127.0.0.1", r));
+  const base = `http://127.0.0.1:${app.address().port}`;
+  try {
+    for (const path of ["/", "/survey", "/survey.html", "/meter", "/meter.html"]) {
+      const res = await fetch(base + path);
+      assert.equal(res.status, 404, `${path} is 404 when file absent`);
+      const body = await res.text();
+      assert.ok(!body.includes("ENOENT"), "no ENOENT leaked");
+      assert.ok(!body.includes(emptyWeb), "no filesystem path leaked");
+    }
+    const fav = await fetch(base + "/favicon.ico");
+    assert.equal(fav.status, 200, "favicon has no file dependency");
+  } finally {
+    await new Promise(r => app.close(r));
+  }
+});
+
+test("docker image copies every static page the server routes", () => {
+  for (const rel of ["../Dockerfile", "../deploy/Dockerfile"]) {
+    const docker = readFileSync(new URL(rel, import.meta.url), "utf8");
+    for (const page of ["web/index.html", "web/survey.html", "web/meter.html"])
+      assert.ok(docker.includes(page), `${rel} copies ${page}`);
+  }
 });

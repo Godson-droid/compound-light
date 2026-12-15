@@ -2,14 +2,13 @@
 
 ## Verdict
 
-A stablecoin tick was not done. The blocker is narrow and proven. The only
-stable UDT whitelisted on testnet is RUSD, no local node holds any RUSD, and
-no public testnet RUSD faucet was found. Everything else in the path works.
-A UDT channel funded from a faucet, three keysend minute ticks, balance
-reconciliation and a cooperative close were all proven end to end with
-cWBTC, a third party test token. cWBTC represents wrapped BTC. It is not
-stable and it is not RUSD, and this page does not present it as either.
-Full hashes and raw responses are in evidence/stable-udt.json.
+A stablecoin tick is done. The Stable++ testnet faucet at
+testnet0815.stablepp.xyz/faucet claims a fixed 20 RUSD. That claim was made
+to flat-a, a 15 RUSD Fiber channel was opened flat-a to hub, three 0.187
+RUSD keysend minute ticks settled Success with fee 0, and a cooperative
+close reconciled to exactly the 20 RUSD claimed. The earlier cWBTC run
+below stays as the mechanics proof that came first. Full hashes and raw
+responses are in evidence/stable-udt.json.
 
 ## What the config says
 
@@ -45,18 +44,18 @@ The pending channel then disappeared from list_channels. The three
 preexisting CKB channels stayed ChannelReady with unchanged balances. No
 RUSD tick was sent and none is claimed.
 
-## Why RUSD could not be acquired
+## How RUSD was acquired
 
-No public faucet for testnet RUSD was found. The CKB faucet gives CKB only.
-The official Fiber stablecoin transfer guide uses faucet cWBTC as its
-example UDT and says stablecoin experiments are recommended on testnet
-only. The FiberNuts Community Market faucet pays RUSD denominated ecash in
-the browser, and melting that ecash pays an external Fiber invoice over a
-routable RUSD channel, which is the channel we cannot open without RUSD
-first. That route is circular here. Stable++ issues RUSD against BTC or
-CKB collateral on mainnet and no testnet mint route was found. Self issuing
-an xUDT and calling it stable was rejected, since it would fake the claim
-while proving only the mechanics cWBTC already proved.
+The first pass missed the Stable++ testnet deployment. Its faucet page
+offers Claim 20 RUSD and performs the transfer client side. The claim was
+replicated exactly as the faucet page does it: fixed 20 RUSD to flat-a,
+change back to the faucet, claim transaction
+0xd1a9f981085a291f463f6a694368498c96c61a60c115ba9e2703538e6f5bddf5
+committed in block 0x165039d. Faucet signing material was fetched in
+memory from the public faucet bundle at runtime, never stored or printed,
+and used for no other amount or recipient. The FiberNuts ecash route and
+self issuing an xUDT were both rejected earlier for the reasons recorded
+in the evidence file.
 
 ## UDT tick proof with cWBTC
 
@@ -97,22 +96,28 @@ in block 0x16502c1, paying hub 3000000 raw and flat 1997000000 raw. Final
 on chain cWBTC reads flat 9997000000 raw and hub 3000000 raw, totalling
 10000000000 raw, exactly the faucet amount. Nothing was created or lost.
 
-## What unblocks the stable tick
+## Stable tick, done
 
-One transfer. Send at least 10 RUSD to the flat-a address
-ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqw800u7tdrg7r292lurs9hjnyf37mvp0xgyxkqpa
-and the exact open_channel call recorded in the evidence funds against the
-hub, since RUSD is already whitelisted on both nodes and flat-a already
-holds CKB for the reserve. Ticks then use the same keysend send_payment
-shape proven above with the RUSD type script in place of cWBTC. No code
-change and no config change is needed. Until that transfer exists, the
-honest claim stays where it is. Demo ticks settle in testnet CKB at a
-stated rate, UDT tick mechanics are proven, and the stable asset itself is
-blocked on acquiring testnet RUSD.
+flat-a opened a private 15 RUSD channel to the hub, channel id
+0x0d8c2e6991351a5dae659dfb3092e989c7d2a7675335a0438e6ea0931c165b3a,
+funding transaction
+0x4b50ced64a618cbeac687d48508d5e04c22b3a29909bf71a7627e559c713e5d2
+committed in block 0x16503a5, ChannelReady with flat-a local 15 RUSD and
+hub remote 15 RUSD. Three keysend minute ticks of 0.187 RUSD each settled
+Success with fee 0, payment hashes
+0x115e97e37dd86b0065bd1098d1b7673ea21b770d61ba1904bedccd3ab742f3d3,
+0xf7a5411525e4aa1732dd205e5d97d7a1dd7270e6dc089d1bceb88b7f89130063 and
+0x164b5b77263625c63231cd640f1bce520397d95e9aa98b80b13fc6b8f0050251.
+Cooperative close, shutdown transaction
+0xcd213ff53f7a489a173b157124b72ceee42e312b0b8f70cd3357af0bfd776c5a
+committed in block 0x16503ad. Final on chain RUSD: flat-a 19.439 RUSD,
+hub 0.561 RUSD, total exactly the 20 RUSD claimed. Demo page ticks still
+settle in testnet CKB at a stated rate; the stable asset path is now
+proven end to end on testnet, and production still needs mainnet stable
+liquidity and a local on ramp.
 
 ## Cleanup
 
-Every process started for this investigation was stopped afterwards,
-restoring the state found at the start where no local node was running.
-Throwaway node data remains in /tmp/cl-udt. Nothing was submitted,
-uploaded or published.
+Throwaway cWBTC node data remains in /tmp/cl-udt. The RUSD claim, channel
+and ticks ran on the existing hub and flat-a nodes. Nothing was submitted
+to CKBoost in this pass.

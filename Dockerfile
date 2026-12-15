@@ -16,7 +16,7 @@ RUN ./fnn/fnn --version
 COPY package.json ./
 COPY server ./server
 COPY src ./src
-COPY web/index.html ./web/index.html
+COPY web/index.html web/survey.html web/meter.html ./web/
 COPY scripts/ckbkey.py scripts/fiberrpc.py scripts/measure-memory.py ./scripts/
 COPY deploy/bootstrap.py deploy/entrypoint.sh ./deploy/
 RUN chmod +x deploy/entrypoint.sh && mkdir -p run evidence nodes \
