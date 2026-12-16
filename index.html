@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Compound Light — pay only for the generator minutes you use</title>
 <meta name="description" content="Lagos compound shared generator: capped Fiber hold per flat, minute ticks split by load band, grid return releases unused cap. Real Fiber testnet evidence.">
 <meta property="og:title" content="Compound Light">
@@ -260,7 +260,7 @@ payments real on CKB testnet · <a href="https://github.com/Godson-droid/compoun
 </div>
 
 <script>
-const API = ""; // same origin: page and live Fiber API served together
+const API = "https://compound-light.onrender.com"; // static mirror, live Fiber API on Render
 const fmt = k => "₦" + (k/100).toLocaleString("en-NG",{maximumFractionDigits:0});
 const $ = id => document.getElementById(id);
 let token = null, state = null, poller = null;
